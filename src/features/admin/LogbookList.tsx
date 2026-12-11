@@ -3,7 +3,8 @@ import { useRealtimeSubscription } from '../../hooks/useRealtimeSubscription';
 import { ApiService } from '../../services/api';
 import DateRangePicker from '../../components/ui/DateRangePicker';
 import type { LogbookEntry } from '../../types';
-import { BookOpen, CheckCircle, XCircle, Clock, Eye, Trash2, FileSpreadsheet, FileText, X, ChevronLeft, ChevronRight, ArrowUpNarrowWide, ArrowDownNarrowWide, Search } from 'lucide-react';
+import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react';
+import { BookOpen, CheckCircle, XCircle, Clock, Eye, Trash2, FileSpreadsheet, FileText, X, ChevronLeft, ChevronRight, ChevronDown, ArrowUpNarrowWide, ArrowDownNarrowWide, Search } from 'lucide-react';
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
 import Select from '../../components/ui/Select';
@@ -230,8 +231,8 @@ export default function LogbookList() {
     // Build dynamic filename based on active filters
     const sanitizeFilename = (str: string) => str.replace(/[^a-zA-Z0-9\-]/g, '-').replace(/-+/g, '-');
 
-    const buildExportFilename = (ext: 'pdf' | 'xlsx') => {
-        const parts = ['Laporan_Harian'];
+    const buildExportFilename = (ext: 'pdf' | 'xlsx', prefix = 'Laporan_Harian') => {
+        const parts = [prefix];
 
         // Add driver name if filtered
         if (filterDriver) {
@@ -374,6 +375,27 @@ export default function LogbookList() {
         doc.save(buildExportFilename('pdf'));
     };
 
+    const exportToTripSummaryPDF = async () => {
+        const [{ generateTripSummaryPDF }, { formatUnitForTripPdf }] = await Promise.all([
+            import('../../utils/tripSummaryPdfGenerator'),
+            import('../../utils/formatUnitDisplay')
+        ]);
+        const data = await fetchAllForExport();
+        if (data.length === 0) return;
+
+        const rows = data.map(log => {
+            const u = unitMap.get(log.unit_id);
+            return {
+                date: format(new Date(log.date), 'dd MMM yyyy', { locale: id }),
+                unit: u ? formatUnitForTripPdf(u.name, u.plate_number) : '-',
+                driver: getDriverName(log.driver_id),
+                user: log.client_name
+            };
+        });
+
+        await generateTripSummaryPDF(rows, buildExportFilename('pdf', 'Laporan_Perjalanan'));
+    };
+
     const clearFilters = () => {
         setFilterDriver('');
         setFilterUnit('');
@@ -393,8 +415,10 @@ export default function LogbookList() {
     return (
         <div className="space-y-8 max-w-7xl mx-auto pb-12">
             {/* Header */}
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6 bg-white p-6 md:p-8 rounded-[2rem] border border-gray-100 shadow-sm relative overflow-hidden group">
-                <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-blue-50/50 to-transparent rounded-bl-full -mr-20 -mt-20 pointer-events-none" />
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6 bg-white p-6 md:p-8 rounded-[2rem] border border-gray-100 shadow-sm relative group">
+                <div className="absolute inset-0 overflow-hidden rounded-[2rem] pointer-events-none">
+                    <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-blue-50/50 to-transparent rounded-bl-full -mr-20 -mt-20" />
+                </div>
                 <div className="flex items-center gap-5 relative">
                     <div className="w-14 h-14 rounded-2xl bg-blue-50 border border-blue-100/50 flex items-center justify-center shadow-inner relative overflow-hidden group-hover:shadow-md transition-shadow duration-500">
                         <div className="absolute inset-0 bg-gradient-to-br from-blue-100/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
@@ -405,16 +429,58 @@ export default function LogbookList() {
                         <p className="text-sm font-medium text-gray-500 mt-1">Kelola & pantau <span className="font-bold text-gray-700 tabular-nums">{totalCount}</span> laporan operasional</p>
                     </div>
                 </div>
-                <div className="flex gap-2 relative">
-                    <button
-                        onClick={exportToPDF}
-                        disabled={exportLoading}
-                        className="inline-flex items-center gap-2 px-4 py-2.5 text-rose-600 bg-rose-50/50 hover:bg-rose-50 rounded-xl ring-1 ring-inset ring-rose-200/60 hover:ring-rose-300 transition-all duration-300 text-[10px] font-bold uppercase tracking-wider disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
-                        aria-label="Export ke PDF"
-                    >
-                        <FileText className="h-4 w-4" aria-hidden="true" />
-                        {exportLoading ? 'Loading…' : 'PDF'}
-                    </button>
+                <div className="flex gap-2 relative z-30">
+                    <Menu as="div" className="relative">
+                        <MenuButton
+                            disabled={exportLoading}
+                            className="inline-flex items-center gap-2 px-4 py-2.5 text-rose-600 bg-rose-50/50 hover:bg-rose-50 rounded-xl ring-1 ring-inset ring-rose-200/60 hover:ring-rose-300 transition-all duration-300 text-[10px] font-bold uppercase tracking-wider disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
+                            aria-label="Export ke PDF"
+                        >
+                            <FileText className="h-4 w-4" aria-hidden="true" />
+                            {exportLoading ? 'Loading…' : 'PDF'}
+                            <ChevronDown className="h-3.5 w-3.5 opacity-75" aria-hidden="true" />
+                        </MenuButton>
+                        <MenuItems
+                            anchor={{ to: 'bottom end', gap: 8 }}
+                            transition
+                            className="w-72 origin-top-right rounded-2xl bg-white/95 backdrop-blur-md shadow-xl shadow-gray-200/60 ring-1 ring-gray-200/80 focus:outline-none p-1.5 z-50 transition duration-150 ease-out data-[closed]:scale-95 data-[closed]:opacity-0"
+                        >
+                            <MenuItem>
+                                <button
+                                    type="button"
+                                    onClick={exportToPDF}
+                                    className="group flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition-colors data-[focus]:bg-rose-50/70"
+                                >
+                                    <FileText className="h-4 w-4 text-rose-500 mt-0.5 shrink-0" aria-hidden="true" />
+                                    <div>
+                                        <div className="text-xs font-bold text-gray-900 group-data-[focus]:text-rose-700">
+                                            PDF Lengkap
+                                        </div>
+                                        <div className="text-[11px] text-gray-500 mt-0.5">
+                                            Dengan rincian biaya tol &amp; operasional
+                                        </div>
+                                    </div>
+                                </button>
+                            </MenuItem>
+                            <MenuItem>
+                                <button
+                                    type="button"
+                                    onClick={exportToTripSummaryPDF}
+                                    className="group flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition-colors data-[focus]:bg-rose-50/70"
+                                >
+                                    <FileText className="h-4 w-4 text-gray-700 mt-0.5 shrink-0" aria-hidden="true" />
+                                    <div>
+                                        <div className="text-xs font-bold text-gray-900 group-data-[focus]:text-rose-700">
+                                            PDF Ringkas Perjalanan
+                                        </div>
+                                        <div className="text-[11px] text-gray-500 mt-0.5">
+                                            Tanggal, Unit, Driver &amp; User
+                                        </div>
+                                    </div>
+                                </button>
+                            </MenuItem>
+                        </MenuItems>
+                    </Menu>
                     <button
                         onClick={exportToExcel}
                         disabled={exportLoading}

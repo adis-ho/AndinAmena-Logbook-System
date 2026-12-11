@@ -481,6 +481,7 @@ function pixelSize(source: TexImageSource): { w: number; h: number } {
 }
 
 export class WaveRenderer {
+  private canvas: HTMLCanvasElement
   private gl: WebGL2RenderingContext
   private quad: WebGLBuffer
   private dots: WebGLBuffer
@@ -503,9 +504,10 @@ export class WaveRenderer {
   readonly ok: boolean
 
   constructor(
-    private canvas: HTMLCanvasElement,
+    canvas: HTMLCanvasElement,
     options: RendererOptions = {},
   ) {
+    this.canvas = canvas
     this.alpha = !!options.alpha
     const gl = canvas.getContext('webgl2', {
       antialias: false,
