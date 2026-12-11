@@ -1,3 +1,6 @@
+import { Fragment } from 'react';
+import { createPortal } from 'react-dom';
+import { Transition, TransitionChild } from '@headlessui/react';
 import { Trash2, AlertTriangle, X } from 'lucide-react';
 
 interface DeleteConfirmModalProps {
@@ -23,16 +26,41 @@ export default function DeleteConfirmModal({
     cancelText = "Tidak, batalkan",
     loading = false
 }: DeleteConfirmModalProps) {
-    if (!isOpen) return null;
+    return createPortal(
+        <Transition show={isOpen} as={Fragment}>
+            <div
+                role="alertdialog"
+                aria-modal="true"
+                className="fixed inset-0 z-[60] flex items-center justify-center pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]"
+            >
+                <TransitionChild
+                    as={Fragment}
+                    enter="transition-opacity duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:duration-[150ms]"
+                    enterFrom="opacity-0"
+                    enterTo="opacity-100"
+                    leave="transition-opacity duration-[150ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:duration-[150ms]"
+                    leaveFrom="opacity-100"
+                    leaveTo="opacity-0"
+                >
+                    <div
+                        aria-hidden="true"
+                        className="modal-scrim fixed inset-0 bg-slate-950/35 backdrop-blur-md"
+                        onClick={() => {
+                            if (!loading) onClose();
+                        }}
+                    />
+                </TransitionChild>
 
-    return (
-        <div
-            className="fixed inset-0 bg-black/50 flex items-center justify-center z-[60] p-4 animate-in fade-in duration-200"
-            onClick={(e) => {
-                if (e.target === e.currentTarget && !loading) onClose();
-            }}
-        >
-            <div className="bg-white rounded-xl shadow-xl w-full max-w-md relative overflow-hidden animate-in zoom-in-95 duration-200 border border-gray-100">
+                <TransitionChild
+                    as={Fragment}
+                    enter="transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:duration-[150ms]"
+                    enterFrom="opacity-0 scale-[0.95] motion-reduce:scale-100"
+                    enterTo="opacity-100 scale-100"
+                    leave="transition-[opacity,transform] duration-[160ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:duration-[150ms]"
+                    leaveFrom="opacity-100 scale-100"
+                    leaveTo="opacity-0 scale-[0.97] motion-reduce:scale-100"
+                >
+                    <div className="bg-white rounded-xl shadow-xl w-full max-w-md relative z-10 overflow-hidden border border-gray-100">
                 {/* Header */}
                 <div className="flex justify-between items-center p-4 border-b border-gray-100">
                     <h3 className="text-lg font-semibold text-gray-900">
@@ -91,7 +119,10 @@ export default function DeleteConfirmModal({
                         </button>
                     </div>
                 </div>
+                    </div>
+                </TransitionChild>
             </div>
-        </div>
+        </Transition>,
+        document.body
     );
 }

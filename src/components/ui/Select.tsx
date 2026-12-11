@@ -53,7 +53,7 @@ export default function Select({
                 <ListboxButton
                     id={id}
                     className={cn(
-                        "relative w-full cursor-pointer rounded-lg bg-gray-50 py-2 pl-3 pr-10 text-left text-sm",
+                        "relative w-full cursor-pointer rounded-lg bg-gray-50 py-2 ps-3.5 pe-10 text-start text-sm",
                         "border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-100 focus:bg-white",
                         "transition-colors disabled:opacity-50 disabled:cursor-not-allowed",
                         disabled && "opacity-50 cursor-not-allowed"
@@ -62,22 +62,31 @@ export default function Select({
                     <span className={cn("block truncate", !selectedOption && "text-gray-400")}>
                         {selectedOption?.label || placeholder}
                     </span>
-                    <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2">
+                    <span className="pointer-events-none absolute inset-y-0 end-0 flex items-center pe-3.5">
                         <ChevronDown className="h-4 w-4 text-gray-400" aria-hidden="true" />
                     </span>
                 </ListboxButton>
 
                 <Transition
                     as={Fragment}
-                    leave="transition ease-in duration-100"
-                    leaveFrom="opacity-100"
-                    leaveTo="opacity-0"
+                    enter="transition duration-[160ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:duration-[100ms]"
+                    enterFrom={cn(
+                        "opacity-0 motion-reduce:translate-y-0 motion-reduce:scale-100",
+                        position === 'top' ? "translate-y-1 scale-[0.97]" : "-translate-y-1 scale-[0.97]"
+                    )}
+                    enterTo="opacity-100 translate-y-0 scale-100"
+                    leave="transition duration-[120ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:duration-[100ms]"
+                    leaveFrom="opacity-100 translate-y-0 scale-100"
+                    leaveTo={cn(
+                        "opacity-0 motion-reduce:translate-y-0 motion-reduce:scale-100",
+                        position === 'top' ? "translate-y-1 scale-[0.97]" : "-translate-y-1 scale-[0.97]"
+                    )}
                 >
                     <ListboxOptions
                         className={cn(
                             "absolute z-50 w-full min-w-0 overflow-auto rounded-lg bg-white py-1",
                             "text-sm shadow-lg ring-1 ring-black/5 focus:outline-none",
-                            position === 'bottom' ? "mt-1 max-h-60" : "bottom-full mb-1 max-h-60"
+                            position === 'bottom' ? "mt-1 max-h-60 origin-top" : "bottom-full mb-1 max-h-60 origin-bottom"
                         )}
                     >
                         {options.map((option) => (
@@ -87,7 +96,7 @@ export default function Select({
                                 disabled={option.disabled}
                                 className={({ active, selected }) =>
                                     cn(
-                                        "relative cursor-pointer select-none py-2 pl-10 pr-4",
+                                        "relative cursor-pointer select-none py-2 ps-10 pe-4",
                                         active ? "bg-blue-50 text-blue-900" : "text-gray-900",
                                         selected && "bg-blue-50",
                                         option.disabled && "opacity-50 cursor-not-allowed"
@@ -100,7 +109,7 @@ export default function Select({
                                             {option.label}
                                         </span>
                                         {selected && (
-                                            <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-blue-600">
+                                            <span className="absolute inset-y-0 start-0 flex items-center ps-3 text-blue-600">
                                                 <Check className="h-4 w-4" aria-hidden="true" />
                                             </span>
                                         )}

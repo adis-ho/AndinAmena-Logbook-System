@@ -13,6 +13,7 @@ html {
 
 body {
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+    font-optical-sizing: auto;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 }
@@ -29,6 +30,7 @@ button, a, [role="button"] {
     touch-action: manipulation;
     user-select: none;
     -webkit-user-select: none;
+    -webkit-touch-callout: none;
 }
 
 /* Toast Animation */
@@ -77,9 +79,165 @@ button, a, [role="button"] {
     animation: modal-content-in 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+/* Soft Structuralism Staggered Reveal (GPU-only: transform + opacity) */
+@keyframes vanguard-reveal {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-vanguard-reveal {
+    animation: vanguard-reveal 700ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+/* Status Pill Enter (@starting-style) */
+.status-pill-enter {
+    transition:
+        opacity 180ms cubic-bezier(0.23, 1, 0.32, 1),
+        transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@starting-style {
+    .status-pill-enter {
+        opacity: 0.6;
+        transform: scale(0.94);
+    }
+}
+
+/* Inline Form Feedback (@starting-style) */
+.inline-feedback-enter {
+    transition:
+        opacity 160ms cubic-bezier(0.23, 1, 0.32, 1),
+        transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@starting-style {
+    .inline-feedback-enter {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+}
+
+.inline-icon-enter {
+    transition:
+        opacity 160ms cubic-bezier(0.23, 1, 0.32, 1),
+        transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@starting-style {
+    .inline-icon-enter {
+        opacity: 0;
+        transform: scale(0.85);
+    }
+}
+
+/* Filter Tab Press & Pointer-Gated Hover */
+.filter-tab-btn {
+    transition:
+        transform 120ms cubic-bezier(0.23, 1, 0.32, 1),
+        color 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.filter-tab-btn:active {
+    transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .filter-tab-inactive:hover {
+        color: rgb(15 23 42);
+    }
+}
+
+.filter-tab-indicator {
+    transition: opacity 120ms cubic-bezier(0.23, 1, 0.32, 1);
+    will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .animate-modal-content {
         animation: modal-backdrop-in 180ms ease-out forwards;
         transform: none;
+    }
+    .animate-vanguard-reveal {
+        animation: none;
+        opacity: 1;
+        transform: none;
+    }
+    .status-pill-enter {
+        transition: opacity 120ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    @starting-style {
+        .status-pill-enter {
+            opacity: 0.6;
+            transform: none;
+        }
+    }
+    .inline-feedback-enter,
+    .inline-icon-enter {
+        transition: opacity 100ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    @starting-style {
+        .inline-feedback-enter,
+        .inline-icon-enter {
+            opacity: 0;
+            transform: none;
+        }
+    }
+    .filter-tab-btn {
+        transition: color 120ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .filter-tab-btn:active {
+        transform: none;
+    }
+    .filter-tab-indicator {
+        transition: opacity 120ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .modal-scrim {
+        background-color: rgb(2 6 23 / 0.55);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+}
+
+@media (prefers-contrast: more) {
+    .modal-scrim {
+        background-color: rgb(2 6 23 / 0.7);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+
+    div[role="dialog"][aria-modal="true"] > div:not(.modal-scrim),
+    div[role="alertdialog"][aria-modal="true"] > div:not(.modal-scrim) {
+        border: 1.5px solid rgb(15 23 42 / 0.85);
+    }
+
+    input,
+    textarea,
+    select,
+    [role="listbox"],
+    button[aria-haspopup="listbox"] {
+        border: 1.5px solid rgb(15 23 42 / 0.75) !important;
+    }
+
+    [role="tablist"],
+    .contrast-border {
+        border: 1.5px solid rgb(15 23 42 / 0.65);
+    }
+
+    table {
+        border: 1.5px solid rgb(15 23 42 / 0.55);
+    }
+
+    table thead tr,
+    table tbody > tr + tr {
+        border-color: rgb(15 23 42 / 0.35);
     }
 }

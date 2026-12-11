@@ -1,12 +1,28 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ApiService } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
-import { Wallet, Activity, CreditCard, ChevronRight } from 'lucide-react';
+import { Wallet, Activity, CreditCard, ChevronRight, RotateCcw, Sparkles, Check } from 'lucide-react';
+import { format } from 'date-fns';
+import { id } from 'date-fns/locale';
 import DatePicker from '../../components/ui/DatePicker';
 import Select from '../../components/ui/Select';
 import { useActiveEtollsQuery, useUnitsQuery } from '../../hooks/useReferenceDataQueries';
+
+const DRAFT_STORAGE_KEY_PREFIX = 'andin_logbook_draft_';
+
+const getInitialFormData = () => ({
+    date: new Date().toISOString().split('T')[0],
+    unit_id: '',
+    etoll_id: '',
+    client_name: '',
+    rute: '',
+    keterangan: '',
+    toll_cost: 0,
+    parking_cost: 0,
+    operational_cost: 0
+});
 
 export default function LogbookForm() {
     const { user } = useAuth();
@@ -15,17 +31,101 @@ export default function LogbookForm() {
     const { data: units = [] } = useUnitsQuery();
     const { data: etolls = [] } = useActiveEtollsQuery();
     const [loading, setLoading] = useState(false);
-    const [formData, setFormData] = useState({
-        date: new Date().toISOString().split('T')[0],
-        unit_id: '',
-        etoll_id: '',
-        client_name: '',
-        rute: '',
-        keterangan: '',
-        toll_cost: 0,
-        parking_cost: 0,
-        operational_cost: 0
-    });
+    const [formData, setFormData] = useState(getInitialFormData);
+    const [hasDraft, setHasDraft] = useState(false);
+    const [draftLastSaved, setDraftLastSaved] = useState<string | null>(null);
+    const [showRestoredBanner, setShowRestoredBanner] = useState(false);
+
+    const isInitialized = useRef(false);
+    const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    const isFormFilled = (data: typeof formData) => {
+        return Boolean(
+            data.unit_id ||
+            data.client_name.trim() ||
+            data.rute.trim() ||
+            data.keterangan.trim() ||
+            data.etoll_id ||
+            data.toll_cost > 0 ||
+            data.parking_cost > 0 ||
+            data.operational_cost > 0
+        );
+    };
+
+    // Restore draft on mount if available for this driver
+    useEffect(() => {
+        if (!user?.id || isInitialized.current) return;
+
+        try {
+            const rawDraft = localStorage.getItem(`${DRAFT_STORAGE_KEY_PREFIX}${user.id}`);
+            if (rawDraft) {
+                const parsed = JSON.parse(rawDraft);
+                if (parsed && parsed.data && isFormFilled(parsed.data)) {
+                    setFormData(parsed.data);
+                    setHasDraft(true);
+                    setShowRestoredBanner(true);
+                    if (parsed.savedAt) {
+                        const dateObj = new Date(parsed.savedAt);
+                        if (!isNaN(dateObj.getTime())) {
+                            setDraftLastSaved(format(dateObj, 'HH:mm', { locale: id }));
+                        }
+                    }
+                }
+            }
+        } catch (e) {
+            console.error('[LogbookDraft] Failed to restore draft:', e);
+        } finally {
+            isInitialized.current = true;
+        }
+    }, [user?.id]);
+
+    // Auto-save draft on form change (debounced 400ms)
+    useEffect(() => {
+        if (!user?.id || !isInitialized.current) return;
+
+        if (saveTimeoutRef.current) {
+            clearTimeout(saveTimeoutRef.current);
+        }
+
+        saveTimeoutRef.current = setTimeout(() => {
+            const storageKey = `${DRAFT_STORAGE_KEY_PREFIX}${user.id}`;
+            if (isFormFilled(formData)) {
+                const now = new Date();
+                const draftPayload = {
+                    data: formData,
+                    savedAt: now.toISOString()
+                };
+                try {
+                    localStorage.setItem(storageKey, JSON.stringify(draftPayload));
+                    setHasDraft(true);
+                    setDraftLastSaved(format(now, 'HH:mm', { locale: id }));
+                } catch (err) {
+                    console.error('[LogbookDraft] Auto-save error:', err);
+                }
+            } else {
+                localStorage.removeItem(storageKey);
+                setHasDraft(false);
+                setDraftLastSaved(null);
+            }
+        }, 400);
+
+        return () => {
+            if (saveTimeoutRef.current) {
+                clearTimeout(saveTimeoutRef.current);
+            }
+        };
+    }, [formData, user?.id]);
+
+    const handleClearDraft = () => {
+        if (user?.id) {
+            localStorage.removeItem(`${DRAFT_STORAGE_KEY_PREFIX}${user.id}`);
+        }
+        setFormData(getInitialFormData());
+        setHasDraft(false);
+        setDraftLastSaved(null);
+        setShowRestoredBanner(false);
+        showToast('info', 'Draft berhasil dihapus');
+    };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -52,6 +152,13 @@ export default function LogbookForm() {
                 link: '/admin/logbooks'
             });
 
+            // Clear persisted draft after successful submission
+            if (user?.id) {
+                localStorage.removeItem(`${DRAFT_STORAGE_KEY_PREFIX}${user.id}`);
+            }
+            setHasDraft(false);
+            setShowRestoredBanner(false);
+
             showToast('success', 'Laporan berhasil disimpan');
             navigate('/driver/history');
         } catch (err) {
@@ -69,10 +176,83 @@ export default function LogbookForm() {
     };
 
     return (
-        <div className="max-w-3xl mx-auto space-y-8 pb-12">
-            <div className="pt-2 sm:pt-4">
-                <h1 className="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight">Input Laporan Harian</h1>
+        <div className="max-w-3xl mx-auto space-y-6 pb-12">
+            {/* Header Area with Auto-Save Indicator */}
+            <div className="pt-2 sm:pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h1 className="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight">Input Laporan Harian</h1>
+                    <p className="text-xs font-semibold text-gray-400 mt-1">Catat aktivitas perjalanan dan biaya operasional</p>
+                </div>
+
+                {/* Auto-save status pill (Mobile prioritized) */}
+                {hasDraft && (
+                    <div
+                        className="self-start sm:self-auto flex items-center gap-2 bg-emerald-50/90 border border-emerald-200/80 px-3.5 py-1.5 rounded-full shadow-xs transition-all duration-200 ease-out"
+                        role="status"
+                        aria-live="polite"
+                    >
+                        <span className="relative flex h-2 w-2 shrink-0">
+                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                        </span>
+                        <span className="text-[11px] font-bold text-emerald-800 tracking-tight select-none">
+                            Draft tersimpan {draftLastSaved && `• ${draftLastSaved}`}
+                        </span>
+                        <button
+                            type="button"
+                            onClick={handleClearDraft}
+                            className="text-[10px] font-bold text-emerald-700/80 hover:text-rose-600 hover:bg-rose-50/80 px-1.5 py-0.5 rounded-md transition-all duration-150 active:scale-[0.97]"
+                            title="Hapus draft dan mulai dari awal"
+                        >
+                            Hapus
+                        </button>
+                    </div>
+                )}
             </div>
+
+            {/* Restored Session Notice Banner (Emil Kowalski design philosophy: subtle, non-jarring, responsive) */}
+            {showRestoredBanner && (
+                <div
+                    className="relative overflow-hidden bg-gradient-to-r from-amber-50/95 via-amber-50/80 to-emerald-50/60 border border-amber-200/80 rounded-2xl p-4 shadow-sm transition-all duration-200 ease-out animate-in fade-in slide-in-from-top-2"
+                    role="alert"
+                >
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 relative z-10">
+                        <div className="flex items-start gap-3">
+                            <div className="w-8 h-8 rounded-xl bg-amber-100/90 border border-amber-200/80 flex items-center justify-center shrink-0 mt-0.5">
+                                <Sparkles className="h-4 w-4 text-amber-700" aria-hidden="true" />
+                            </div>
+                            <div>
+                                <h4 className="text-xs font-black text-amber-950 uppercase tracking-wider">
+                                    Draf Formulir Dipulihkan
+                                </h4>
+                                <p className="text-xs font-medium text-amber-900/80 mt-0.5 leading-relaxed">
+                                    Melanjutkan data yang tersimpan otomatis sebelum aplikasi tertutup.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 self-end sm:self-auto shrink-0 pt-1 sm:pt-0">
+                            <button
+                                type="button"
+                                onClick={() => setShowRestoredBanner(false)}
+                                className="px-3.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold shadow-xs transition-all duration-150 active:scale-[0.97] flex items-center gap-1.5"
+                            >
+                                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                                Lanjutkan
+                            </button>
+                            <button
+                                type="button"
+                                onClick={handleClearDraft}
+                                className="px-3 py-1.5 bg-white/90 hover:bg-rose-50 border border-gray-200 hover:border-rose-200 text-gray-700 hover:text-rose-600 rounded-xl text-xs font-bold transition-all duration-150 active:scale-[0.97] flex items-center gap-1.5"
+                                title="Hapus draf dan kosongkan formulir"
+                            >
+                                <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                                Mulai Baru
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
 
             <form onSubmit={handleSubmit} className="bg-white rounded-[2rem] shadow-sm border border-gray-100 p-6 md:p-8 space-y-8">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -134,8 +314,6 @@ export default function LogbookForm() {
                         />
                     </div>
                 </div>
-
-
 
                 <div className="bg-slate-50 border border-slate-100 p-6 md:p-8 rounded-[1.5rem] space-y-6">
                     <h3 className="text-sm font-black text-gray-900 tracking-tight flex items-center gap-2 mb-2">
@@ -223,7 +401,7 @@ export default function LogbookForm() {
                             />
                         </div>
                     </div>
-                </div >
+                </div>
 
                 <div className="pt-2">
                     <label htmlFor="inputKeterangan" className="block text-[10px] uppercase tracking-widest font-black text-gray-400 mb-2">Keterangan Tambahan</label>
@@ -264,7 +442,7 @@ export default function LogbookForm() {
                         </button>
                     </div>
                 </div>
-            </form >
-        </div >
+            </form>
+        </div>
     );
 }

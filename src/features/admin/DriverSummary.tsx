@@ -243,7 +243,7 @@ export default function DriverSummary() {
                 <div className="flex items-center gap-2.5 w-full sm:w-auto">
                     <button
                         onClick={exportToPDF}
-                        className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] bg-rose-50 hover:bg-rose-100 active:scale-[0.98] border border-rose-200 text-rose-700 rounded-xl font-medium text-xs uppercase tracking-wider transition-all shadow-sm touch-manipulation select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                        className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] bg-rose-50 hover:bg-rose-100 active:scale-[0.98] border border-rose-200 text-rose-700 rounded-xl font-semibold text-sm transition-all shadow-sm touch-manipulation select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
                         aria-label="Cetak ringkasan ke format PDF"
                     >
                         <FileText className="h-4 w-4 text-rose-600 shrink-0" aria-hidden="true" />
@@ -251,7 +251,7 @@ export default function DriverSummary() {
                     </button>
                     <button
                         onClick={exportToExcel}
-                        className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] bg-emerald-50 hover:bg-emerald-100 active:scale-[0.98] border border-emerald-200 text-emerald-800 rounded-xl font-medium text-xs uppercase tracking-wider transition-all shadow-sm touch-manipulation select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                        className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] bg-emerald-50 hover:bg-emerald-100 active:scale-[0.98] border border-emerald-200 text-emerald-800 rounded-xl font-semibold text-sm transition-all shadow-sm touch-manipulation select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                         aria-label="Cetak ringkasan ke format Excel"
                     >
                         <FileSpreadsheet className="h-4 w-4 text-emerald-600 shrink-0" aria-hidden="true" />
