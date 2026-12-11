@@ -45,9 +45,9 @@ const SPRING_TRANSITION = 'transition-all duration-500 ease-[cubic-bezier(0.32,0
 const PRESS_TRANSITION =
     'transition-[transform,background-color,color,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:active:scale-100';
 const INPUT_CORE =
-    'w-full px-4 py-3 bg-slate-50/70 ring-1 rounded-2xl focus:bg-white focus:ring-2 font-medium text-base md:text-sm text-slate-900 outline-none placeholder:text-slate-400 transition-[background-color,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none';
-const INPUT_BASE = `${INPUT_CORE} ring-slate-900/[0.08] focus:ring-blue-600/30`;
-const INPUT_ERROR = `${INPUT_CORE} ring-rose-500/60 focus:ring-rose-500/40`;
+    'w-full px-4 py-3 bg-slate-50/70 border rounded-2xl focus:bg-white focus:ring-2 font-medium text-base md:text-sm text-slate-900 outline-none placeholder:text-slate-400 transition-[background-color,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none';
+const INPUT_BASE = `${INPUT_CORE} border-slate-200 focus:ring-blue-600/30`;
+const INPUT_ERROR = `${INPUT_CORE} border-rose-500/60 focus:ring-rose-500/40`;
 
 export default function UserList() {
     const { showToast } = useToast();
@@ -513,96 +513,88 @@ export default function UserList() {
             {/* Asymmetrical Bento Header */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 animate-vanguard-reveal">
                 {/* Editorial Title & Primary CTA (7 cols) */}
-                <div className="lg:col-span-7 p-1.5 rounded-[2rem] bg-slate-900/[0.03] ring-1 ring-slate-900/[0.06]">
-                    <div className="h-full bg-white rounded-[calc(2rem-0.375rem)] p-6 sm:p-8 shadow-[0_24px_48px_-24px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.9)] ring-1 ring-slate-900/[0.04] flex flex-col justify-between gap-6">
-                        <div className="space-y-3">
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100/90 ring-1 ring-slate-900/[0.06] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-600">
-                                <span className="h-1.5 w-1.5 rounded-full bg-blue-600" aria-hidden="true" />
-                                Direktori Akses
-                            </span>
-                            <div>
-                                <h1 className="text-2xl sm:text-3xl font-bold text-slate-950 tracking-[-0.03em] leading-tight">
-                                    Manajemen Pengguna
-                                </h1>
-                                <p className="text-sm text-slate-500 mt-1.5 max-w-lg leading-relaxed">
-                                    Kelola akun, peran, dan status akses driver serta admin.
-                                </p>
-                            </div>
+                <div className="lg:col-span-7 h-full bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 flex flex-col justify-between gap-6">
+                    <div className="space-y-3">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100/90 border border-slate-200 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-600">
+                            <span className="h-1.5 w-1.5 rounded-full bg-blue-600" aria-hidden="true" />
+                            Direktori Akses
+                        </span>
+                        <div>
+                            <h1 className="text-2xl sm:text-3xl font-bold text-slate-950 tracking-[-0.03em] leading-tight">
+                                Manajemen Pengguna
+                            </h1>
+                            <p className="text-sm text-slate-500 mt-1.5 max-w-lg leading-relaxed">
+                                Kelola akun, peran, dan status akses driver serta admin.
+                            </p>
                         </div>
+                    </div>
 
-                        <div className="flex flex-wrap items-center gap-3">
-                            <button
-                                type="button"
-                                onClick={handleAdd}
-                                className={`group w-full sm:w-auto inline-flex items-center justify-between sm:justify-center gap-3.5 bg-slate-950 hover:bg-slate-800 active:scale-[0.98] text-white pl-5 pr-2 py-2 rounded-full font-semibold text-sm shadow-[0_14px_30px_-12px_rgba(15,23,42,0.45)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 min-h-[48px] ${PRESS_TRANSITION}`}
+                    <div className="flex flex-wrap items-center gap-3">
+                        <button
+                            type="button"
+                            onClick={handleAdd}
+                            className={`group w-full sm:w-auto inline-flex items-center justify-between sm:justify-center gap-3.5 bg-slate-950 hover:bg-slate-800 active:scale-[0.98] text-white pl-5 pr-2 py-2 rounded-full font-semibold text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 min-h-[48px] ${PRESS_TRANSITION}`}
+                        >
+                            <span>Tambah Pengguna</span>
+                            <span
+                                aria-hidden="true"
+                                className={`w-8 h-8 rounded-full bg-white/15 flex items-center justify-center [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-105 [@media(hover:hover)_and_(pointer:fine)]:group-hover:bg-white/25 [@media(hover:hover)_and_(pointer:fine)]:group-hover:rotate-90 ${SPRING_TRANSITION}`}
                             >
-                                <span>Tambah Pengguna</span>
-                                <span
-                                    aria-hidden="true"
-                                    className={`w-8 h-8 rounded-full bg-white/15 flex items-center justify-center [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-105 [@media(hover:hover)_and_(pointer:fine)]:group-hover:bg-white/25 [@media(hover:hover)_and_(pointer:fine)]:group-hover:rotate-90 ${SPRING_TRANSITION}`}
-                                >
-                                    <Plus className="h-4 w-4 text-white" strokeWidth={1.5} />
-                                </span>
-                            </button>
-                        </div>
+                                <Plus className="h-4 w-4 text-white" strokeWidth={1.5} />
+                            </span>
+                        </button>
                     </div>
                 </div>
 
                 {/* Operational Telemetry Bento (5 cols) */}
                 <div className="lg:col-span-5 grid grid-cols-2 gap-4">
                     {/* Active Users Metric */}
-                    <div className="col-span-2 p-1.5 rounded-[2rem] bg-slate-900/[0.03] ring-1 ring-slate-900/[0.06]">
-                        <div className="h-full bg-white rounded-[calc(2rem-0.375rem)] p-5 sm:p-6 shadow-[0_20px_40px_-24px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.9)] ring-1 ring-slate-900/[0.04] flex items-center justify-between">
-                            <div>
-                                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">
-                                    Pengguna Aktif
-                                </p>
-                                <div className="mt-1.5 flex items-baseline gap-2">
-                                    <span className="text-3xl font-bold tracking-[-0.03em] text-slate-950 tabular-nums">
-                                        {stats.active}
-                                    </span>
-                                    <span className="text-xs font-medium text-slate-500">
-                                        dari {stats.total} pengguna
-                                    </span>
-                                </div>
+                    <div className="col-span-2 h-full bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 flex items-center justify-between">
+                        <div>
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">
+                                Pengguna Aktif
+                            </p>
+                            <div className="mt-1.5 flex items-baseline gap-2">
+                                <span className="text-3xl font-bold tracking-[-0.03em] text-slate-950 tabular-nums">
+                                    {stats.active}
+                                </span>
+                                <span className="text-xs font-medium text-slate-500">
+                                    dari {stats.total} pengguna
+                                </span>
                             </div>
-                            <div
-                                aria-hidden="true"
-                                className="w-11 h-11 rounded-2xl bg-emerald-50 ring-1 ring-emerald-600/15 flex items-center justify-center text-emerald-700 shrink-0"
-                            >
-                                <Users className="h-5 w-5" strokeWidth={1.25} />
-                            </div>
+                        </div>
+                        <div
+                            aria-hidden="true"
+                            className="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700 shrink-0"
+                        >
+                            <Users className="h-5 w-5" strokeWidth={1.25} />
                         </div>
                     </div>
 
                     {/* Drivers Metric */}
-                    <div className="p-1.5 rounded-[1.75rem] bg-slate-900/[0.03] ring-1 ring-slate-900/[0.06]">
-                        <div className="h-full bg-white rounded-[calc(1.75rem-0.375rem)] p-4 sm:p-5 shadow-[0_18px_36px_-22px_rgba(15,23,42,0.07),inset_0_1px_0_rgba(255,255,255,0.9)] ring-1 ring-slate-900/[0.04] flex flex-col justify-between gap-3">
-                            <div className="flex items-center justify-between">
-                                <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
-                                    Driver
-                                </span>
-                                <Car className="h-4 w-4 text-blue-600" strokeWidth={1.25} aria-hidden="true" />
-                            </div>
-                            <p className="text-2xl font-bold tracking-[-0.03em] text-slate-950 tabular-nums">
-                                {stats.drivers}
-                            </p>
+                    <div className="h-full bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 flex flex-col justify-between gap-3">
+                        <div className="flex items-center justify-between">
+                            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                                Driver
+                            </span>
+                            <Car className="h-4 w-4 text-blue-600" strokeWidth={1.25} aria-hidden="true" />
                         </div>
+                        <p className="text-2xl font-bold tracking-[-0.03em] text-slate-950 tabular-nums">
+                            {stats.drivers}
+                        </p>
                     </div>
 
                     {/* Admins Metric */}
-                    <div className="p-1.5 rounded-[1.75rem] bg-slate-900/[0.03] ring-1 ring-slate-900/[0.06]">
-                        <div className="h-full bg-white rounded-[calc(1.75rem-0.375rem)] p-4 sm:p-5 shadow-[0_18px_36px_-22px_rgba(15,23,42,0.07),inset_0_1px_0_rgba(255,255,255,0.9)] ring-1 ring-slate-900/[0.04] flex flex-col justify-between gap-3">
-                            <div className="flex items-center justify-between">
-                                <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
-                                    Admin
-                                </span>
-                                <ShieldCheck className="h-4 w-4 text-purple-600" strokeWidth={1.25} aria-hidden="true" />
-                            </div>
-                            <p className="text-2xl font-bold tracking-[-0.03em] text-slate-950 tabular-nums">
-                                {stats.admins}
-                            </p>
+                    <div className="h-full bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 flex flex-col justify-between gap-3">
+                        <div className="flex items-center justify-between">
+                            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                                Admin
+                            </span>
+                            <ShieldCheck className="h-4 w-4 text-purple-600" strokeWidth={1.25} aria-hidden="true" />
                         </div>
+                        <p className="text-2xl font-bold tracking-[-0.03em] text-slate-950 tabular-nums">
+                            {stats.admins}
+                        </p>
                     </div>
                 </div>
             </div>
@@ -611,27 +603,25 @@ export default function UserList() {
             {error && (
                 <div
                     role="alert"
-                    className="p-1.5 rounded-[1.75rem] bg-rose-500/[0.06] ring-1 ring-rose-500/15 animate-vanguard-reveal"
+                    className="bg-white rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-rose-200 animate-vanguard-reveal"
                 >
-                    <div className="bg-white rounded-[calc(1.75rem-0.375rem)] px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ring-1 ring-rose-500/10">
-                        <div className="flex items-center gap-3">
-                            <div className="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
-                                <AlertCircle className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-                            </div>
-                            <div>
-                                <p className="text-sm font-semibold text-slate-900">{error}</p>
-                                <p className="text-xs text-slate-500">Periksa koneksi jaringan lalu muat ulang daftar pengguna.</p>
-                            </div>
+                    <div className="flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                            <AlertCircle className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                         </div>
-                        <button
-                            type="button"
-                            onClick={fetchUsers}
-                            className={`inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[40px] rounded-full bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 ${PRESS_TRANSITION}`}
-                        >
-                            <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
-                            <span>Coba Lagi</span>
-                        </button>
+                        <div>
+                            <p className="text-sm font-semibold text-slate-900">{error}</p>
+                            <p className="text-xs text-slate-500">Periksa koneksi jaringan lalu muat ulang daftar pengguna.</p>
+                        </div>
                     </div>
+                    <button
+                        type="button"
+                        onClick={fetchUsers}
+                        className={`inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[40px] rounded-full bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 ${PRESS_TRANSITION}`}
+                    >
+                        <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
+                        <span>Coba Lagi</span>
+                    </button>
                 </div>
             )}
 
@@ -655,7 +645,7 @@ export default function UserList() {
                             onChange={(e) => setSearchQuery(e.target.value)}
                             placeholder="Cari nama, username, atau email…"
                             aria-label="Cari pengguna"
-                            className="w-full ps-11 pe-11 py-2.5 min-h-[44px] bg-white rounded-full ring-1 ring-slate-900/[0.08] shadow-[0_8px_24px_-16px_rgba(15,23,42,0.12)] focus:ring-2 focus:ring-blue-600/30 text-base md:text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-[background-color,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none [&::-webkit-search-cancel-button]:appearance-none"
+                            className="w-full ps-11 pe-11 py-2.5 min-h-[44px] bg-white rounded-full border border-slate-200 focus:ring-2 focus:ring-blue-600/30 text-base md:text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-[background-color,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none [&::-webkit-search-cancel-button]:appearance-none"
                         />
                         <div className="pointer-events-none absolute end-0 top-1/2 -translate-y-1/2">
                             <Transition
@@ -686,12 +676,12 @@ export default function UserList() {
                     <div
                         role="tablist"
                         aria-label="Filter status pengguna"
-                        className="relative inline-flex items-center p-1 rounded-full bg-slate-900/[0.04] ring-1 ring-slate-900/[0.06] self-start md:self-auto"
+                        className="relative inline-flex items-center p-1 rounded-full bg-slate-900/[0.04] border border-slate-200/80 self-start md:self-auto"
                     >
                         <span
                             ref={indicatorRef}
                             aria-hidden="true"
-                            className="filter-tab-indicator opacity-0 pointer-events-none absolute top-1 bottom-1 left-0 w-[100px] origin-left rounded-full bg-white shadow-[0_4px_12px_-4px_rgba(15,23,42,0.12)] ring-1 ring-slate-900/[0.05]"
+                            className="filter-tab-indicator opacity-0 pointer-events-none absolute top-1 bottom-1 left-0 w-[100px] origin-left rounded-full bg-white border border-slate-200"
                         />
                         {filterTabs.map((tab) => {
                             const isSelected = statusFilter === tab.id;
@@ -726,7 +716,7 @@ export default function UserList() {
                 </div>
             )}
 
-            {/* Modal Form — Double-Bezel with Coordinated Enter/Exit */}
+            {/* Modal Form — Flat Surface with Coordinated Enter/Exit */}
             {createPortal(
                 <Transition show={isModalOpen} as={Fragment} afterLeave={clearForm}>
                     <div
@@ -762,10 +752,7 @@ export default function UserList() {
                             leaveFrom="opacity-100 scale-100"
                             leaveTo="opacity-0 scale-[0.97] motion-reduce:scale-100"
                         >
-                            <div
-                                className="relative z-10 w-full max-w-md p-1 md:p-1.5 rounded-[1.75rem] md:rounded-[2.25rem] bg-white/30 ring-1 ring-white/40 shadow-[0_32px_80px_-20px_rgba(15,23,42,0.3)]"
-                            >
-                                <div className="bg-white rounded-[calc(1.75rem-0.25rem)] md:rounded-[calc(2.25rem-0.375rem)] ring-1 ring-slate-900/[0.06] overflow-hidden flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2.75rem)]">
+                            <div className="relative z-10 w-full max-w-md bg-white rounded-3xl border border-slate-200 overflow-hidden flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2.75rem)]">
                                     <div
                                         className={`px-5 md:px-6 py-5 md:py-6 border-b transition-colors duration-150 flex items-center justify-between gap-4 shrink-0 ${
                                             scrollEdges.top ? 'border-slate-100' : 'border-transparent'
@@ -911,7 +898,7 @@ export default function UserList() {
                                                             type="email"
                                                             disabled
                                                             value={editingUser.email}
-                                                            className="w-full px-4 py-3 bg-slate-100/70 ring-1 ring-slate-900/[0.06] rounded-2xl text-base md:text-sm text-slate-500 cursor-not-allowed"
+                                                            className="w-full px-4 py-3 bg-slate-100/70 border border-slate-200 rounded-2xl text-base md:text-sm text-slate-500 cursor-not-allowed"
                                                         />
                                                     </div>
                                                 )
@@ -988,7 +975,7 @@ export default function UserList() {
                                                         { value: 'driver', label: 'Driver Operasional' },
                                                         { value: 'admin', label: 'Administrator' }
                                                     ]}
-                                                    className="[&>button]:rounded-2xl [&>button]:py-3 [&>button]:ps-4 [&>button]:pe-10 [&>button]:bg-slate-50/70 [&>button]:border-0 [&>button]:ring-1 [&>button]:ring-slate-900/[0.08] [&>button]:focus:ring-2 [&>button]:focus:ring-blue-600/30 [&>button]:font-medium [&>button]:text-base [&>button]:md:text-sm"
+                                                    className="[&>button]:rounded-2xl [&>button]:py-3 [&>button]:ps-4 [&>button]:pe-10 [&>button]:bg-slate-50/70 [&>button]:border [&>button]:border-slate-200 [&>button]:focus:ring-2 [&>button]:focus:ring-blue-600/30 [&>button]:font-medium [&>button]:text-base [&>button]:md:text-sm"
                                                 />
                                             </div>
                                             </div>
@@ -1017,7 +1004,7 @@ export default function UserList() {
                                             >
                                                 <div
                                                     role="alert"
-                                                    className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-amber-50/90 ring-1 ring-amber-600/20 px-3.5 py-2.5 text-xs"
+                                                    className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-amber-50/90 border border-amber-200 px-3.5 py-2.5 text-xs"
                                                 >
                                                     <span className="font-medium text-amber-900">
                                                         Perubahan belum disimpan
@@ -1027,7 +1014,7 @@ export default function UserList() {
                                                             ref={continueEditBtnRef}
                                                             type="button"
                                                             onClick={() => setDiscardConfirm(false)}
-                                                            className={`px-3 py-1.5 min-h-[36px] rounded-full bg-white hover:bg-amber-100/60 text-slate-700 ring-1 ring-slate-900/[0.08] font-semibold active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${PRESS_TRANSITION}`}
+                                                            className={`px-3 py-1.5 min-h-[36px] rounded-full bg-white hover:bg-amber-100/60 text-slate-700 border border-slate-200 font-semibold active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${PRESS_TRANSITION}`}
                                                         >
                                                             Lanjut Edit
                                                         </button>
@@ -1045,7 +1032,7 @@ export default function UserList() {
                                                 <button
                                                     type="button"
                                                     onClick={attemptCloseModal}
-                                                    className={`flex-none px-6 py-2.5 min-h-[44px] bg-white hover:bg-slate-100/80 text-slate-700 ring-1 ring-slate-900/[0.08] font-semibold text-sm rounded-full active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${PRESS_TRANSITION}`}
+                                                    className={`flex-none px-6 py-2.5 min-h-[44px] bg-white hover:bg-slate-100/80 text-slate-700 border border-slate-200 font-semibold text-sm rounded-full active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${PRESS_TRANSITION}`}
                                                 >
                                                     Batal
                                                 </button>
@@ -1056,7 +1043,7 @@ export default function UserList() {
                                                         isDuplicateUsername ||
                                                         (formMode === 'edit' && !isEditDirty)
                                                     }
-                                                    className={`flex-1 min-w-[160px] whitespace-nowrap px-4 py-2.5 min-h-[44px] bg-slate-950 hover:bg-slate-800 active:scale-[0.98] text-white font-semibold text-sm rounded-full shadow-[0_10px_24px_-10px_rgba(15,23,42,0.45)] disabled:opacity-50 disabled:scale-100 flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 ${PRESS_TRANSITION}`}
+                                                    className={`flex-1 min-w-[160px] whitespace-nowrap px-4 py-2.5 min-h-[44px] bg-slate-950 hover:bg-slate-800 active:scale-[0.98] text-white font-semibold text-sm rounded-full disabled:opacity-50 disabled:scale-100 flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 ${PRESS_TRANSITION}`}
                                                 >
                                                     {formLoading ? (
                                                         <>
@@ -1070,7 +1057,6 @@ export default function UserList() {
                                             </div>
                                         </div>
                                     </form>
-                                </div>
                             </div>
                         </TransitionChild>
                     </div>
@@ -1078,14 +1064,13 @@ export default function UserList() {
                 document.body
             )}
 
-            {/* Desktop Table — Double-Bezel Surface */}
+            {/* Desktop Table — Flat Card Surface */}
             {!error && (
                 <div
-                    className="hidden md:block p-1.5 rounded-[2rem] bg-slate-900/[0.03] ring-1 ring-slate-900/[0.06] animate-vanguard-reveal"
+                    className="hidden md:block bg-white rounded-3xl border border-slate-200 overflow-hidden animate-vanguard-reveal"
                     style={{ animationDelay: '120ms' }}
                 >
-                    <div className="bg-white rounded-[calc(2rem-0.375rem)] shadow-[0_24px_48px_-24px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.9)] ring-1 ring-slate-900/[0.04] overflow-hidden">
-                        <div className="overflow-x-auto">
+                    <div className="overflow-x-auto">
                             <table className="w-full min-w-[640px]">
                                 <thead>
                                     <tr className="bg-slate-50/70 border-b border-slate-100">
@@ -1155,10 +1140,10 @@ export default function UserList() {
                                                         <div className="flex items-center gap-3.5">
                                                             <div
                                                                 aria-hidden="true"
-                                                                className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold text-xs shrink-0 ring-1 ${
+                                                                className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold text-xs shrink-0 border ${
                                                                     isInactive
-                                                                        ? 'bg-slate-100 text-slate-500 ring-slate-900/[0.06]'
-                                                                        : 'bg-slate-900/[0.04] text-slate-800 ring-slate-900/[0.08]'
+                                                                        ? 'bg-slate-100 text-slate-500 border-slate-200'
+                                                                        : 'bg-slate-900/[0.04] text-slate-800 border-slate-200'
                                                                 }`}
                                                             >
                                                                 <span className="uppercase">
@@ -1185,12 +1170,12 @@ export default function UserList() {
                                                     </td>
                                                     <td className="py-4 px-6">
                                                         <span
-                                                            className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ring-1 ${
+                                                            className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border ${
                                                                 isInactive ? 'opacity-60' : ''
                                                             } ${
                                                                 user.role === 'admin'
-                                                                    ? 'bg-purple-50/90 text-purple-700 ring-purple-600/15'
-                                                                    : 'bg-blue-50/90 text-blue-700 ring-blue-600/15'
+                                                                    ? 'bg-purple-50/90 text-purple-700 border-purple-200'
+                                                                    : 'bg-blue-50/90 text-blue-700 border-blue-200'
                                                             }`}
                                                         >
                                                             {user.role === 'admin' ? 'Admin' : 'Driver'}
@@ -1199,10 +1184,10 @@ export default function UserList() {
                                                     <td className="py-4 px-6">
                                                         <span
                                                             key={user.status}
-                                                            className={`status-pill-enter inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ring-1 ${
+                                                            className={`status-pill-enter inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${
                                                                 user.status === 'active'
-                                                                    ? 'bg-emerald-50/90 text-emerald-700 ring-emerald-600/15'
-                                                                    : 'bg-rose-50/90 text-rose-700 ring-rose-600/15'
+                                                                    ? 'bg-emerald-50/90 text-emerald-700 border-emerald-200'
+                                                                    : 'bg-rose-50/90 text-rose-700 border-rose-200'
                                                             }`}
                                                         >
                                                             <span
@@ -1288,144 +1273,159 @@ export default function UserList() {
                                 </tbody>
                             </table>
                         </div>
-                    </div>
                 </div>
             )}
 
-            {/* Mobile Cards — Double-Bezel Stack */}
+            {/* Mobile Cards — Flat Card Stack */}
             {!error && (
                 <div className="md:hidden space-y-4 animate-vanguard-reveal" style={{ animationDelay: '120ms' }}>
                     {filteredUsers.length === 0 ? (
-                        <div className="p-1.5 rounded-[1.75rem] bg-slate-900/[0.03] ring-1 ring-slate-900/[0.06]">
-                            <div className="bg-white rounded-[calc(1.75rem-0.375rem)] p-8 text-center ring-1 ring-slate-900/[0.04]">
-                                <p className="text-sm font-semibold text-slate-900">
-                                    {users.length === 0 ? 'Belum ada pengguna terdaftar' : 'Tidak ada pengguna yang cocok'}
-                                </p>
-                                <p className="text-xs text-slate-500 mt-1 mb-5 leading-relaxed">
-                                    {users.length === 0
-                                        ? 'Tambahkan pengguna baru untuk mengelola akses driver dan admin.'
-                                        : 'Ubah kata kunci pencarian atau pilih filter status lainnya.'}
-                                </p>
-                                {users.length === 0 ? (
-                                    <button
-                                        type="button"
-                                        onClick={handleAdd}
-                                        className={`inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 active:scale-[0.98] rounded-full ${PRESS_TRANSITION}`}
-                                    >
-                                        <Plus className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
-                                        <span>Tambah Pengguna</span>
-                                    </button>
-                                ) : (
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            setSearchQuery('');
-                                            setStatusFilter('all');
-                                        }}
-                                        className={`inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200/80 active:scale-[0.98] rounded-full ${PRESS_TRANSITION}`}
-                                    >
-                                        Hapus Filter
-                                    </button>
-                                )}
-                            </div>
+                        <div className="bg-white rounded-2xl p-8 text-center border border-slate-200">
+                            <p className="text-sm font-semibold text-slate-900">
+                                {users.length === 0 ? 'Belum ada pengguna terdaftar' : 'Tidak ada pengguna yang cocok'}
+                            </p>
+                            <p className="text-xs text-slate-500 mt-1 mb-5 leading-relaxed">
+                                {users.length === 0
+                                    ? 'Tambahkan pengguna baru untuk mengelola akses driver dan admin.'
+                                    : 'Ubah kata kunci pencarian atau pilih filter status lainnya.'}
+                            </p>
+                            {users.length === 0 ? (
+                                <button
+                                    type="button"
+                                    onClick={handleAdd}
+                                    className={`inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 active:scale-[0.98] rounded-full ${PRESS_TRANSITION}`}
+                                >
+                                    <Plus className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
+                                    <span>Tambah Pengguna</span>
+                                </button>
+                            ) : (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setSearchQuery('');
+                                        setStatusFilter('all');
+                                    }}
+                                    className={`inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200/80 active:scale-[0.98] rounded-full ${PRESS_TRANSITION}`}
+                                >
+                                    Hapus Filter
+                                </button>
+                            )}
                         </div>
                     ) : (
                         filteredUsers.map((user) => {
                             const isInactive = user.status === 'inactive';
                             const isRowPending = pendingUserId === user.id;
                             return (
-                                <div
+                                <article
                                     key={user.id}
-                                    className="p-1.5 rounded-[1.75rem] bg-slate-900/[0.03] ring-1 ring-slate-900/[0.06]"
+                                    className="bg-white rounded-2xl p-5 border border-slate-200 flex flex-col"
                                 >
-                                    <div className="bg-white rounded-[calc(1.75rem-0.375rem)] p-5 shadow-[0_18px_36px_-22px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.9)] ring-1 ring-slate-900/[0.04] flex flex-col">
-                                        {/* Header Area */}
-                                        <div className="flex justify-between items-start gap-3 mb-4">
-                                            <div className="flex items-center gap-3 min-w-0">
-                                                <div
-                                                    aria-hidden="true"
-                                                    className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold text-xs shrink-0 ring-1 ${
-                                                        isInactive
-                                                            ? 'bg-slate-100 text-slate-500 ring-slate-900/[0.06]'
-                                                            : 'bg-slate-900/[0.04] text-slate-800 ring-slate-900/[0.08]'
+                                    {/* Header Area */}
+                                    <div className="flex justify-between items-start gap-3 mb-4">
+                                        <div className="flex items-center gap-3 min-w-0">
+                                            <div
+                                                aria-hidden="true"
+                                                className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold text-xs shrink-0 border ${
+                                                    isInactive
+                                                        ? 'bg-slate-100 text-slate-500 border-slate-200'
+                                                        : 'bg-slate-900/[0.04] text-slate-800 border-slate-200'
+                                                }`}
+                                            >
+                                                <span className="uppercase">
+                                                    {user.full_name
+                                                        ? user.full_name.substring(0, 2)
+                                                        : user.username.substring(0, 2)}
+                                                </span>
+                                            </div>
+                                            <div className="min-w-0">
+                                                <h3
+                                                    className={`text-base font-bold tracking-[-0.02em] leading-snug truncate ${
+                                                        isInactive ? 'text-slate-500' : 'text-slate-950'
                                                     }`}
                                                 >
-                                                    <span className="uppercase">
-                                                        {user.full_name
-                                                            ? user.full_name.substring(0, 2)
-                                                            : user.username.substring(0, 2)}
-                                                    </span>
-                                                </div>
-                                                <div className="min-w-0">
-                                                    <h3
-                                                        className={`text-base font-bold tracking-[-0.02em] leading-snug truncate ${
-                                                            isInactive ? 'text-slate-500' : 'text-slate-950'
-                                                        }`}
-                                                    >
-                                                        {user.full_name || 'Tanpa Nama'}
-                                                    </h3>
-                                                    <span className="block text-xs text-slate-500 truncate">
-                                                        @{user.username}
-                                                    </span>
-                                                </div>
+                                                    {user.full_name || 'Tanpa Nama'}
+                                                </h3>
+                                                <span className="block text-xs text-slate-500 truncate">
+                                                    @{user.username}
+                                                </span>
                                             </div>
-                                            <span
-                                                key={user.status}
-                                                className={`status-pill-enter inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ring-1 shrink-0 ${
-                                                    user.status === 'active'
-                                                        ? 'bg-emerald-50/90 text-emerald-700 ring-emerald-600/15'
-                                                        : 'bg-rose-50/90 text-rose-700 ring-rose-600/15'
-                                                }`}
-                                            >
-                                                <span
-                                                    aria-hidden="true"
-                                                    className={`w-1.5 h-1.5 rounded-full ${
-                                                        user.status === 'active' ? 'bg-emerald-600' : 'bg-rose-600'
-                                                    }`}
-                                                />
-                                                {user.status === 'active' ? 'Aktif' : 'Nonaktif'}
-                                            </span>
                                         </div>
-
-                                        {/* Metadata */}
-                                        <div className="mb-4 flex items-center justify-between">
-                                            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
-                                                Peran
-                                            </span>
+                                        <span
+                                            key={user.status}
+                                            className={`status-pill-enter inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border shrink-0 ${
+                                                user.status === 'active'
+                                                    ? 'bg-emerald-50/90 text-emerald-700 border-emerald-200'
+                                                    : 'bg-rose-50/90 text-rose-700 border-rose-200'
+                                            }`}
+                                        >
                                             <span
-                                                className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ring-1 ${
-                                                    isInactive ? 'opacity-60' : ''
-                                                } ${
-                                                    user.role === 'admin'
-                                                        ? 'bg-purple-50/90 text-purple-700 ring-purple-600/15'
-                                                        : 'bg-blue-50/90 text-blue-700 ring-blue-600/15'
+                                                aria-hidden="true"
+                                                className={`w-1.5 h-1.5 rounded-full ${
+                                                    user.status === 'active' ? 'bg-emerald-600' : 'bg-rose-600'
                                                 }`}
-                                            >
-                                                {user.role === 'admin' ? 'Admin' : 'Driver'}
-                                            </span>
-                                        </div>
+                                            />
+                                            {user.status === 'active' ? 'Aktif' : 'Nonaktif'}
+                                        </span>
+                                    </div>
 
-                                        <div className="border-t border-slate-100 mb-4" />
+                                    {/* Metadata */}
+                                    <div className="mb-4 flex items-center justify-between">
+                                        <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                                            Peran
+                                        </span>
+                                        <span
+                                            className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border ${
+                                                isInactive ? 'opacity-60' : ''
+                                            } ${
+                                                user.role === 'admin'
+                                                    ? 'bg-purple-50/90 text-purple-700 border-purple-200'
+                                                    : 'bg-blue-50/90 text-blue-700 border-blue-200'
+                                            }`}
+                                        >
+                                            {user.role === 'admin' ? 'Admin' : 'Driver'}
+                                        </span>
+                                    </div>
 
-                                        {/* Action Area */}
-                                        <div className="mt-auto flex flex-wrap items-center justify-end gap-2">
+                                    <div className="border-t border-slate-100 mb-4" />
+
+                                    {/* Action Area */}
+                                    <div className="mt-auto flex flex-wrap items-center justify-end gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={() => handleEdit(user)}
+                                            disabled={isRowPending}
+                                            aria-label={`Edit pengguna ${user.username}`}
+                                            className={`px-4 py-2 min-h-[44px] bg-white hover:bg-slate-50 active:scale-[0.98] text-slate-700 border border-slate-200 rounded-full font-semibold text-xs disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${PRESS_TRANSITION}`}
+                                        >
+                                            Edit
+                                        </button>
+                                        {user.status === 'active' ? (
                                             <button
                                                 type="button"
-                                                onClick={() => handleEdit(user)}
+                                                onClick={() => handleDelete(user.id)}
                                                 disabled={isRowPending}
-                                                aria-label={`Edit pengguna ${user.username}`}
-                                                className={`px-4 py-2 min-h-[44px] bg-white hover:bg-slate-50 active:scale-[0.98] text-slate-700 ring-1 ring-slate-900/[0.08] rounded-full font-semibold text-xs disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${PRESS_TRANSITION}`}
+                                                aria-busy={isRowPending}
+                                                aria-label={`Nonaktifkan akses pengguna ${user.username}`}
+                                                className={`inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[44px] bg-rose-50/70 hover:bg-rose-100/80 active:scale-[0.98] text-rose-700 border border-rose-200 rounded-full font-semibold text-xs disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 ${PRESS_TRANSITION}`}
                                             >
-                                                Edit
+                                                {isRowPending && (
+                                                    <Loader2
+                                                        className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none"
+                                                        strokeWidth={1.75}
+                                                        aria-hidden="true"
+                                                    />
+                                                )}
+                                                <span>{isRowPending ? 'Menonaktifkan…' : 'Nonaktifkan'}</span>
                                             </button>
-                                            {user.status === 'active' ? (
+                                        ) : (
+                                            <>
                                                 <button
                                                     type="button"
-                                                    onClick={() => handleDelete(user.id)}
+                                                    onClick={() => handleReactivate(user.id)}
                                                     disabled={isRowPending}
                                                     aria-busy={isRowPending}
-                                                    aria-label={`Nonaktifkan akses pengguna ${user.username}`}
-                                                    className={`inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[44px] bg-rose-50/70 hover:bg-rose-100/80 active:scale-[0.98] text-rose-700 ring-1 ring-rose-600/15 rounded-full font-semibold text-xs disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 ${PRESS_TRANSITION}`}
+                                                    aria-label={`Aktifkan kembali pengguna ${user.username}`}
+                                                    className={`inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[44px] bg-emerald-50/70 hover:bg-emerald-100/80 active:scale-[0.98] text-emerald-700 border border-emerald-200 rounded-full font-semibold text-xs disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${PRESS_TRANSITION}`}
                                                 >
                                                     {isRowPending && (
                                                         <Loader2
@@ -1434,41 +1434,21 @@ export default function UserList() {
                                                             aria-hidden="true"
                                                         />
                                                     )}
-                                                    <span>{isRowPending ? 'Menonaktifkan…' : 'Nonaktifkan'}</span>
+                                                    <span>{isRowPending ? 'Mengaktifkan…' : 'Aktifkan'}</span>
                                                 </button>
-                                            ) : (
-                                                <>
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => handleReactivate(user.id)}
-                                                        disabled={isRowPending}
-                                                        aria-busy={isRowPending}
-                                                        aria-label={`Aktifkan kembali pengguna ${user.username}`}
-                                                        className={`inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[44px] bg-emerald-50/70 hover:bg-emerald-100/80 active:scale-[0.98] text-emerald-700 ring-1 ring-emerald-600/15 rounded-full font-semibold text-xs disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${PRESS_TRANSITION}`}
-                                                    >
-                                                        {isRowPending && (
-                                                            <Loader2
-                                                                className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none"
-                                                                strokeWidth={1.75}
-                                                                aria-hidden="true"
-                                                            />
-                                                        )}
-                                                        <span>{isRowPending ? 'Mengaktifkan…' : 'Aktifkan'}</span>
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => handleHardDeleteClick(user.id, user.full_name || `@${user.username}`)}
-                                                        disabled={isRowPending}
-                                                        aria-label={`Hapus permanen pengguna ${user.username}`}
-                                                        className={`px-4 py-2 min-h-[44px] bg-rose-50/70 hover:bg-rose-100/80 active:scale-[0.98] text-rose-700 ring-1 ring-rose-600/15 rounded-full font-semibold text-xs disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 ${PRESS_TRANSITION}`}
-                                                    >
-                                                        Hapus Permanen
-                                                    </button>
-                                                </>
-                                            )}
-                                        </div>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleHardDeleteClick(user.id, user.full_name || `@${user.username}`)}
+                                                    disabled={isRowPending}
+                                                    aria-label={`Hapus permanen pengguna ${user.username}`}
+                                                    className={`px-4 py-2 min-h-[44px] bg-rose-50/70 hover:bg-rose-100/80 active:scale-[0.98] text-rose-700 border border-rose-200 rounded-full font-semibold text-xs disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 ${PRESS_TRANSITION}`}
+                                                >
+                                                    Hapus Permanen
+                                                </button>
+                                            </>
+                                        )}
                                     </div>
-                                </div>
+                                </article>
                             );
                         })
                     )}
