@@ -233,9 +233,9 @@ export default function SoftPagination({
     return (
         <nav
             aria-label={ariaLabel}
-            className="@container p-1.5 rounded-[1.75rem] bg-slate-900/[0.03] ring-1 ring-slate-900/[0.06] contrast-border"
+            className="@container bg-white rounded-3xl border border-slate-200 px-4 py-3 @md:px-5 @md:py-3.5"
         >
-            <div className="bg-white rounded-[calc(1.75rem-0.375rem)] px-4 py-3 @md:px-5 @md:py-3.5 shadow-[0_20px_40px_-24px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.9)] ring-1 ring-slate-900/[0.04] flex flex-col @2xl:flex-row @2xl:items-center @2xl:justify-between gap-3.5">
+            <div className="flex flex-col @2xl:flex-row @2xl:items-center @2xl:justify-between gap-3.5">
                 {/* Leading Group: Range Summary */}
                 <p
                     aria-live="polite"
@@ -260,7 +260,7 @@ export default function SoftPagination({
                             onClick={() => onPageChange(safePage - 1)}
                             disabled={isFirstPage}
                             aria-label="Halaman sebelumnya"
-                            className={`shrink-0 group inline-flex items-center justify-center min-h-[44px] min-w-[44px] @md:min-h-[38px] @md:min-w-[38px] [@media(pointer:coarse)]:min-h-[44px] [@media(pointer:coarse)]:min-w-[44px] rounded-full bg-slate-900/[0.04] ring-1 ring-slate-900/[0.07] text-slate-700 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-slate-900/[0.08] [@media(hover:hover)_and_(pointer:fine)]:hover:text-slate-950 active:scale-95 disabled:opacity-35 disabled:cursor-not-allowed disabled:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${PRESS_TRANSITION}`}
+                            className={`shrink-0 group inline-flex items-center justify-center min-h-[44px] min-w-[44px] @md:min-h-[38px] @md:min-w-[38px] [@media(pointer:coarse)]:min-h-[44px] [@media(pointer:coarse)]:min-w-[44px] rounded-full bg-slate-900/[0.04] border border-slate-200 text-slate-700 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-slate-900/[0.08] [@media(hover:hover)_and_(pointer:fine)]:hover:text-slate-950 active:scale-95 disabled:opacity-35 disabled:cursor-not-allowed disabled:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${PRESS_TRANSITION}`}
                         >
                             <ChevronLeft
                                 className="h-4 w-4 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-x-0.5 motion-reduce:transition-none"
@@ -272,12 +272,12 @@ export default function SoftPagination({
                         {/* Spring-Driven Numbered Page Pill Track */}
                         <div
                             ref={trackRef}
-                            className="inline-flex relative items-center p-1 rounded-full bg-slate-900/[0.07] ring-1 ring-slate-900/[0.07] max-w-full min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                            className="inline-flex relative items-center p-1 rounded-full bg-slate-900/[0.07] border border-slate-200/80 max-w-full min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                         >
                             <span
                                 ref={indicatorRef}
                                 aria-hidden="true"
-                                className="filter-tab-indicator opacity-0 pointer-events-none absolute top-1 bottom-1 left-0 w-[36px] origin-left rounded-full bg-white shadow-[0_2px_10px_-2px_rgba(15,23,42,0.18)] ring-1 ring-slate-900/[0.08]"
+                                className="filter-tab-indicator opacity-0 pointer-events-none absolute top-1 bottom-1 left-0 w-[36px] origin-left rounded-full bg-white border border-slate-200"
                             />
                             <ol className="flex items-center">
                                 {pageTokens.map((token) => {
@@ -325,7 +325,7 @@ export default function SoftPagination({
                             onClick={() => onPageChange(safePage + 1)}
                             disabled={isLastPage}
                             aria-label="Halaman berikutnya"
-                            className={`shrink-0 group inline-flex items-center justify-center min-h-[44px] min-w-[44px] @md:min-h-[38px] @md:min-w-[38px] [@media(pointer:coarse)]:min-h-[44px] [@media(pointer:coarse)]:min-w-[44px] rounded-full bg-slate-900/[0.04] ring-1 ring-slate-900/[0.07] text-slate-700 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-slate-900/[0.08] [@media(hover:hover)_and_(pointer:fine)]:hover:text-slate-950 active:scale-95 disabled:opacity-35 disabled:cursor-not-allowed disabled:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${PRESS_TRANSITION}`}
+                            className={`shrink-0 group inline-flex items-center justify-center min-h-[44px] min-w-[44px] @md:min-h-[38px] @md:min-w-[38px] [@media(pointer:coarse)]:min-h-[44px] [@media(pointer:coarse)]:min-w-[44px] rounded-full bg-slate-900/[0.04] border border-slate-200 text-slate-700 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-slate-900/[0.08] [@media(hover:hover)_and_(pointer:fine)]:hover:text-slate-950 active:scale-95 disabled:opacity-35 disabled:cursor-not-allowed disabled:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${PRESS_TRANSITION}`}
                         >
                             <ChevronRight
                                 className="h-4 w-4 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5 motion-reduce:transition-none"
@@ -349,7 +349,7 @@ export default function SoftPagination({
                                 value: String(option),
                                 label: `${option} / hal`
                             }))}
-                            className="[&>button]:min-h-[44px] @md:[&>button]:min-h-[38px] [@media(pointer:coarse)]:[&>button]:min-h-[44px] [&>button]:rounded-full [&>button]:py-1.5 [&>button]:ps-3.5 [&>button]:pe-9 [&>button]:bg-slate-900/[0.03] [&>button]:border-0 [&>button]:ring-1 [&>button]:ring-slate-900/[0.07] [&>button]:focus:ring-2 [&>button]:focus:ring-blue-600/30 [&>button]:text-xs [&>button]:font-semibold [&>button]:text-slate-700"
+                            className="[&>button]:min-h-[44px] @md:[&>button]:min-h-[38px] [@media(pointer:coarse)]:[&>button]:min-h-[44px] [&>button]:rounded-full [&>button]:py-1.5 [&>button]:ps-3.5 [&>button]:pe-9 [&>button]:bg-slate-900/[0.03] [&>button]:border [&>button]:border-slate-200 [&>button]:focus:ring-2 [&>button]:focus:ring-blue-600/30 [&>button]:text-xs [&>button]:font-semibold [&>button]:text-slate-700"
                         />
                     </div>
                 </div>

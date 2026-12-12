@@ -241,3 +241,43 @@ button, a, [role="button"] {
         border-color: rgb(15 23 42 / 0.35);
     }
 }
+
+/* Skeleton Loading Shimmer */
+.skeleton-block {
+    --skeleton-tone: color-mix(in oklab, #ffffff 88%, #0f172a);
+    --skeleton-highlight: color-mix(in oklab, #ffffff 95%, #0f172a);
+    background-color: var(--skeleton-tone);
+}
+
+@keyframes skeleton-shimmer {
+    from {
+        background-position: 200% 0;
+    }
+    to {
+        background-position: -200% 0;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .skeleton-block {
+        background-image: linear-gradient(
+            110deg,
+            transparent 30%,
+            var(--skeleton-highlight) 50%,
+            transparent 70%
+        );
+        background-attachment: fixed;
+        background-size: 200% 100%;
+        animation: skeleton-shimmer 1.8s linear infinite;
+    }
+}
+
+@media (forced-colors: active) {
+    .skeleton-block {
+        --skeleton-tone: GrayText;
+        --skeleton-highlight: GrayText;
+        forced-color-adjust: none;
+        background-image: none;
+        animation: none;
+    }
+}
