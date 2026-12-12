@@ -1,4 +1,5 @@
 // Skeleton Loading Components
+import { SURFACE_CARD, SURFACE_TILE } from './surfaceTokens';
 
 interface SkeletonProps {
     className?: string;
@@ -268,7 +269,7 @@ export function SkeletonUserList() {
                 {/* Asymmetrical Bento Header */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
                     {/* Editorial Title & Primary CTA (7 cols) */}
-                    <div className="lg:col-span-7 h-full bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 flex flex-col justify-between gap-6">
+                    <div className={`lg:col-span-7 h-full ${SURFACE_CARD} p-6 sm:p-8 flex flex-col justify-between gap-6`}>
                         <div className="space-y-3">
                             <Skeleton className="h-6 w-32 rounded-full" />
                             <div className="space-y-2">
@@ -285,7 +286,7 @@ export function SkeletonUserList() {
                     {/* Operational Telemetry Bento (5 cols) */}
                     <div className="lg:col-span-5 grid grid-cols-2 gap-4">
                         {/* Active Users Metric */}
-                        <div className="col-span-2 h-full bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 flex items-center justify-between gap-4">
+                        <div className={`col-span-2 h-full ${SURFACE_CARD} p-5 sm:p-6 flex items-center justify-between gap-4`}>
                             <div className="space-y-2">
                                 <Skeleton className="h-3 w-28 rounded" />
                                 <Skeleton className="h-9 w-36 rounded-lg" />
@@ -295,7 +296,7 @@ export function SkeletonUserList() {
 
                         {/* Drivers & Admins Metrics */}
                         {Array.from({ length: 2 }).map((_, i) => (
-                            <div key={i} className="h-full bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 flex flex-col justify-between gap-3">
+                            <div key={i} className={`h-full ${SURFACE_TILE} p-4 sm:p-5 flex flex-col justify-between gap-3`}>
                                 <div className="flex items-center justify-between">
                                     <Skeleton className="h-3 w-14 rounded" />
                                     <Skeleton className="w-4 h-4 rounded" />
@@ -308,12 +309,12 @@ export function SkeletonUserList() {
 
                 {/* Search & Filter Toolbar */}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                    <div className="h-11 w-full max-w-md rounded-full bg-white border border-slate-200 p-3 flex items-center gap-3">
+                    <div className="h-11 w-full max-w-md rounded-full bg-white ring-1 ring-slate-900/[0.06] p-3 flex items-center gap-3">
                         <Skeleton className="w-4 h-4 rounded-full shrink-0" />
                         <Skeleton className="h-3.5 w-48 rounded" />
                     </div>
 
-                    <div className="inline-flex items-center p-1 gap-1 rounded-full bg-slate-900/[0.04] border border-slate-200/80 self-start md:self-auto">
+                    <div className="inline-flex items-center p-1 gap-1 rounded-full bg-slate-900/[0.07] ring-1 ring-slate-900/[0.06] self-start md:self-auto">
                         {Array.from({ length: 3 }).map((_, i) => (
                             <Skeleton key={i} className="h-9 w-20 rounded-full" />
                         ))}
@@ -321,7 +322,7 @@ export function SkeletonUserList() {
                 </div>
 
                 {/* Desktop Table */}
-                <div className="hidden md:block bg-white rounded-3xl border border-slate-200 overflow-hidden">
+                <div className={`hidden md:block ${SURFACE_CARD} overflow-hidden`}>
                     <div className="overflow-x-auto">
                         <table className="w-full min-w-[640px]">
                             <thead>
@@ -366,7 +367,7 @@ export function SkeletonUserList() {
                 {/* Mobile Cards */}
                 <div className="md:hidden space-y-4">
                     {Array.from({ length: 4 }).map((_, i) => (
-                        <div key={i} className="bg-white rounded-2xl p-5 border border-slate-200 flex flex-col">
+                        <div key={i} className={`${SURFACE_TILE} p-5 flex flex-col`}>
                             <div className="flex justify-between items-start gap-3 mb-4">
                                 <div className="flex items-center gap-3 min-w-0">
                                     <Skeleton className="w-10 h-10 rounded-full shrink-0" />
@@ -392,6 +393,23 @@ export function SkeletonUserList() {
                         </div>
                     ))}
                 </div>
+
+                {/* Pagination */}
+                <div className={`${SURFACE_CARD} px-4 py-3 sm:px-5 sm:py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3.5`}>
+                    <Skeleton className="h-4 w-44 rounded" />
+                    <div className="flex flex-wrap items-center justify-between md:justify-end gap-3">
+                        <div className="flex items-center gap-1.5">
+                            <Skeleton className="h-9 w-9 rounded-full shrink-0" />
+                            <div className="inline-flex items-center p-1 gap-1 rounded-full bg-slate-900/[0.04] border border-slate-200/80">
+                                {Array.from({ length: 4 }).map((_, i) => (
+                                    <Skeleton key={i} className="h-8 w-8 rounded-full" />
+                                ))}
+                            </div>
+                            <Skeleton className="h-9 w-9 rounded-full shrink-0" />
+                        </div>
+                        <Skeleton className="h-9 w-28 rounded-full shrink-0" />
+                    </div>
+                </div>
             </div>
         </div>
     );
@@ -407,7 +425,7 @@ export function SkeletonUnitList() {
                 {/* Asymmetrical Bento Header */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
                     {/* Editorial Title & Primary CTA (7 cols) */}
-                    <div className="lg:col-span-7 h-full bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 flex flex-col justify-between gap-6">
+                    <div className={`lg:col-span-7 h-full ${SURFACE_CARD} p-6 sm:p-8 flex flex-col justify-between gap-6`}>
                         <div className="space-y-3">
                             <Skeleton className="h-6 w-36 rounded-full" />
                             <div className="space-y-2">
@@ -424,7 +442,7 @@ export function SkeletonUnitList() {
                     {/* Fleet Telemetry Bento (5 cols) */}
                     <div className="lg:col-span-5 grid grid-cols-2 gap-4">
                         {/* Available Units Metric */}
-                        <div className="col-span-2 h-full bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 flex items-center justify-between gap-4">
+                        <div className={`col-span-2 h-full ${SURFACE_CARD} p-5 sm:p-6 flex items-center justify-between gap-4`}>
                             <div className="space-y-2">
                                 <Skeleton className="h-3 w-28 rounded" />
                                 <Skeleton className="h-9 w-36 rounded-lg" />
@@ -434,7 +452,7 @@ export function SkeletonUnitList() {
 
                         {/* In-Use & Maintenance Metrics */}
                         {Array.from({ length: 2 }).map((_, i) => (
-                            <div key={i} className="h-full bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 flex flex-col justify-between gap-3">
+                            <div key={i} className={`h-full ${SURFACE_TILE} p-4 sm:p-5 flex flex-col justify-between gap-3`}>
                                 <div className="flex items-center justify-between">
                                     <Skeleton className="h-3 w-20 rounded" />
                                     <Skeleton className="w-4 h-4 rounded" />
@@ -447,12 +465,12 @@ export function SkeletonUnitList() {
 
                 {/* Search & 4-Tab Filter Toolbar */}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                    <div className="h-11 w-full max-w-md rounded-full bg-white border border-slate-200 p-3 flex items-center gap-3">
+                    <div className="h-11 w-full max-w-md rounded-full bg-white ring-1 ring-slate-900/[0.06] p-3 flex items-center gap-3">
                         <Skeleton className="w-4 h-4 rounded-full shrink-0" />
                         <Skeleton className="h-3.5 w-52 rounded" />
                     </div>
 
-                    <div className="inline-flex items-center p-1 gap-1 rounded-full bg-slate-900/[0.04] border border-slate-200 self-start md:self-auto max-w-full overflow-x-auto">
+                    <div className="inline-flex items-center p-1 gap-1 rounded-full bg-slate-900/[0.07] ring-1 ring-slate-900/[0.06] self-start md:self-auto max-w-full overflow-x-auto">
                         {Array.from({ length: 4 }).map((_, i) => (
                             <Skeleton key={i} className="h-9 w-20 rounded-full shrink-0" />
                         ))}
@@ -460,7 +478,7 @@ export function SkeletonUnitList() {
                 </div>
 
                 {/* Desktop Table */}
-                <div className="hidden md:block bg-white rounded-3xl border border-slate-200 overflow-hidden">
+                <div className={`hidden md:block ${SURFACE_CARD} overflow-hidden`}>
                     <div className="overflow-x-auto">
                         <table className="w-full min-w-[640px]">
                             <thead>
@@ -501,7 +519,7 @@ export function SkeletonUnitList() {
                 {/* Mobile Cards */}
                 <div className="md:hidden space-y-4">
                     {Array.from({ length: 4 }).map((_, i) => (
-                        <div key={i} className="bg-white rounded-2xl p-5 border border-slate-200 flex flex-col">
+                        <div key={i} className={`${SURFACE_TILE} p-5 flex flex-col`}>
                             <div className="flex justify-between items-start gap-3 mb-4">
                                 <div className="flex items-center gap-3 min-w-0">
                                     <Skeleton className="w-10 h-10 rounded-full shrink-0" />
@@ -524,7 +542,7 @@ export function SkeletonUnitList() {
                 </div>
 
                 {/* Pagination */}
-                <div className="bg-white rounded-3xl border border-slate-200 px-4 py-3 sm:px-5 sm:py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3.5">
+                <div className={`${SURFACE_CARD} px-4 py-3 sm:px-5 sm:py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3.5`}>
                     <Skeleton className="h-4 w-44 rounded" />
                     <div className="flex flex-wrap items-center justify-between md:justify-end gap-3">
                         <div className="flex items-center gap-1.5">
@@ -663,63 +681,92 @@ export function SkeletonTransactionLogs() {
 // Monthly Report Skeleton (Mirrors MonthlyReport.tsx)
 export function SkeletonMonthlyReport() {
     return (
-        <div className="space-y-6 sm:space-y-8 max-w-7xl mx-auto pb-8" aria-busy="true" aria-label="Memuat laporan bulanan">
-            {/* Header Area */}
-            <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 space-y-2">
-                <Skeleton className="h-7 w-48 rounded-lg" />
-                <Skeleton className="h-4 w-72 max-w-full rounded" />
-            </div>
+        <div role="status" aria-busy="true" className="max-w-7xl mx-auto pb-10">
+            <span className="sr-only">Memuat laporan bulanan…</span>
+            <div aria-hidden="true" className="space-y-8">
+                {/* 12-col Asymmetrical Bento Header */}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <div className={`lg:col-span-7 ${SURFACE_CARD} p-6 sm:p-8 flex flex-col justify-between gap-6`}>
+                        <div className="space-y-3">
+                            <Skeleton className="h-6 w-40 rounded-full" />
+                            <Skeleton className="h-8 sm:h-9 w-56 rounded-xl" />
+                            <Skeleton className="h-4 w-80 max-w-full rounded" />
+                        </div>
+                        <div className="flex flex-wrap items-center gap-3">
+                            <Skeleton className="h-12 w-40 rounded-full" />
+                            <Skeleton className="h-9 w-36 rounded-full" />
+                        </div>
+                    </div>
 
-            {/* Filter Panel */}
-            <div className="bg-white rounded-2xl border border-slate-200 p-5 md:p-6 space-y-5">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    {Array.from({ length: 4 }).map((_, i) => (
-                        <div key={i} className="space-y-1.5">
-                            <Skeleton className="h-3.5 w-24 rounded" />
-                            <Skeleton className="h-11 w-full rounded-xl" />
+                    <div className="lg:col-span-5 grid grid-cols-2 gap-4">
+                        <div className={`col-span-2 ${SURFACE_CARD} p-5 sm:p-6 space-y-3`}>
+                            <Skeleton className="h-3.5 w-36 rounded" />
+                            <Skeleton className="h-9 w-48 max-w-full rounded-xl" />
+                            <Skeleton className="h-6 w-44 rounded-full" />
+                        </div>
+                        {Array.from({ length: 2 }).map((_, i) => (
+                            <div
+                                key={i}
+                                className={`${SURFACE_TILE} p-4 sm:p-5 space-y-2.5`}
+                            >
+                                <div className="flex items-center justify-between gap-2">
+                                    <Skeleton className="h-3.5 w-20 rounded" />
+                                    <Skeleton className="h-7 w-7 rounded-full shrink-0" />
+                                </div>
+                                <Skeleton className="h-7 w-24 rounded-lg" />
+                                <Skeleton className="h-3.5 w-28 max-w-full rounded" />
+                            </div>
+                        ))}
+                    </div>
+                </div>
+
+                {/* Filter Card */}
+                <div className={`${SURFACE_CARD} p-5 sm:p-6 space-y-5`}>
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                        <Skeleton className="h-5 w-32 rounded-md" />
+                        <Skeleton className="h-10 w-64 max-w-full rounded-full" />
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        {Array.from({ length: 4 }).map((_, i) => (
+                            <div key={i} className="space-y-1.5">
+                                <Skeleton className="h-3.5 w-20 rounded" />
+                                <Skeleton className="h-11 w-full rounded-2xl" />
+                            </div>
+                        ))}
+                    </div>
+                    <div className="pt-1 flex justify-end">
+                        <Skeleton className="h-12 w-full sm:w-48 rounded-full" />
+                    </div>
+                </div>
+
+                {/* Dual Breakdown Cards */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    {Array.from({ length: 2 }).map((_, i) => (
+                        <div
+                            key={i}
+                            className={`${SURFACE_CARD} overflow-hidden`}
+                        >
+                            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+                                <Skeleton className="h-5 w-40 rounded-md" />
+                                <Skeleton className="h-6 w-20 rounded-full" />
+                            </div>
+                            <div className="divide-y divide-slate-100">
+                                {Array.from({ length: 5 }).map((_, r) => (
+                                    <div key={r} className="px-6 py-3.5 flex items-center justify-between gap-4">
+                                        <div className="space-y-1.5 min-w-0">
+                                            <Skeleton className="h-4 w-36 rounded" />
+                                            <Skeleton className="h-3 w-24 rounded" />
+                                        </div>
+                                        <div className="flex items-center gap-3 shrink-0">
+                                            <Skeleton className="h-6 w-16 rounded-full" />
+                                            <Skeleton className="h-4 w-24 rounded" />
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
                         </div>
                     ))}
                 </div>
-                <div className="pt-2 flex justify-end">
-                    <Skeleton className="h-11 w-full sm:w-44 rounded-xl" />
-                </div>
-            </div>
-
-            {/* Summary Cards Preview */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-                <div className="bg-white p-6 rounded-2xl border border-slate-200 space-y-3">
-                    <Skeleton className="h-3.5 w-28 rounded" />
-                    <Skeleton className="h-10 w-24 rounded-lg" />
-                    <Skeleton className="h-3 w-48 rounded" />
-                </div>
-                <div className="bg-white p-6 rounded-2xl border border-slate-200 space-y-3">
-                    <Skeleton className="h-3.5 w-36 rounded" />
-                    <Skeleton className="h-10 w-44 rounded-lg" />
-                    <Skeleton className="h-6 w-32 rounded-full" />
-                </div>
-            </div>
-
-            {/* Tables Preview */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {Array.from({ length: 2 }).map((_, i) => (
-                    <div key={i} className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-                        <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center">
-                            <Skeleton className="h-4 w-36 rounded" />
-                            <Skeleton className="h-6 w-20 rounded-md" />
-                        </div>
-                        <div className="p-4 sm:p-6 space-y-3">
-                            {Array.from({ length: 4 }).map((_, r) => (
-                                <div key={r} className="flex justify-between items-center py-2 border-b border-gray-50 last:border-b-0">
-                                    <div className="space-y-1">
-                                        <Skeleton className="h-4 w-32 rounded" />
-                                        <Skeleton className="h-3 w-20 rounded" />
-                                    </div>
-                                    <Skeleton className="h-7 w-20 rounded-lg" />
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                ))}
             </div>
         </div>
     );

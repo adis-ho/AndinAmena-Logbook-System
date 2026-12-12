@@ -1,6 +1,7 @@
-import { Fragment, useCallback, useEffect, useLayoutEffect, useState, useRef, useMemo } from 'react';
+import { Fragment, useCallback, useEffect, useState, useRef, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { Transition, TransitionChild } from '@headlessui/react';
+import NumberFlow from '@number-flow/react';
 import { useQueryClient } from '@tanstack/react-query';
 import { ApiService } from '../../services/api';
 import type { Unit } from '../../types';
@@ -14,15 +15,24 @@ import {
     RefreshCw,
     Car,
     KeyRound,
-    Wrench
+    Wrench,
+    Loader2
 } from 'lucide-react';
 import { useToast } from '../../context/ToastContext';
+import { GlassButton } from '../../components/liquid-glass/glass-button';
+import { GlassTabs } from '../../components/liquid-glass/glass-tabs';
 import { SkeletonUnitList } from '../../components/ui/Skeleton';
 import DeleteConfirmModal from '../../components/ui/DeleteConfirmModal';
 import Select from '../../components/ui/Select';
 import SoftPagination from '../../components/ui/SoftPagination';
+import {
+    GLASS_TABS_HIGHLIGHT,
+    GLASS_TABS_TRACK,
+    SURFACE_CARD,
+    SURFACE_ERROR,
+    SURFACE_TILE
+} from '../../components/ui/surfaceTokens';
 import { queryKeys } from '../../lib/queryKeys';
-import { stepSpring, type SpringState } from '../../utils/spring';
 
 type FormMode = 'add' | 'edit';
 type StatusFilter = 'all' | Unit['status'];
@@ -33,7 +43,6 @@ interface UnitFormData {
     status: Unit['status'];
 }
 
-const SPRING_TRANSITION = 'transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)]';
 const PRESS_TRANSITION =
     'transition-[transform,background-color,color,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:active:scale-100';
 const INPUT_CORE =
@@ -109,24 +118,6 @@ export default function UnitList() {
     const searchInputRef = useRef<HTMLInputElement>(null);
     const listTopRef = useRef<HTMLDivElement>(null);
     const previousFocusRef = useRef<HTMLElement | null>(null);
-    const tabRefs = useRef<Record<StatusFilter, HTMLButtonElement | null>>({
-        all: null,
-        available: null,
-        'in-use': null,
-        maintenance: null
-    });
-    const indicatorRef = useRef<HTMLSpanElement>(null);
-    const springRef = useRef<{
-        x: SpringState;
-        w: SpringState;
-        initialized: boolean;
-        rafId: number;
-    }>({
-        x: { value: 0, velocity: 0 },
-        w: { value: 0, velocity: 0 },
-        initialized: false,
-        rafId: 0
-    });
 
     const [deleteModal, setDeleteModal] = useState<{
         isOpen: boolean;
@@ -440,111 +431,35 @@ export default function UnitList() {
         }
     };
 
-    useLayoutEffect(() => {
-        const spring = springRef.current;
-        if (loading || error) {
-            spring.initialized = false;
-            return;
-        }
-        const activeBtn = tabRefs.current[statusFilter];
-        const indicator = indicatorRef.current;
-        if (!activeBtn || !indicator) return;
-
-        let targetLeft = activeBtn.offsetLeft;
-        let targetWidth = activeBtn.offsetWidth;
-        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-        const syncToLayout = () => {
-            const nextLeft = activeBtn.offsetLeft;
-            const nextWidth = activeBtn.offsetWidth;
-            if (Math.abs(nextLeft - targetLeft) < 0.5 && Math.abs(nextWidth - targetWidth) < 0.5) {
-                return;
-            }
-            targetLeft = nextLeft;
-            targetWidth = nextWidth;
-            if (spring.rafId === 0 || prefersReducedMotion) {
-                spring.x = { value: nextLeft, velocity: 0 };
-                spring.w = { value: nextWidth, velocity: 0 };
-                indicator.style.transform = `translateX(${nextLeft}px) scaleX(${nextWidth / 100})`;
-            }
-        };
-
-        const resizeObserver =
-            typeof ResizeObserver !== 'undefined' ? new ResizeObserver(syncToLayout) : null;
-        resizeObserver?.observe(activeBtn);
-        if (activeBtn.parentElement) {
-            resizeObserver?.observe(activeBtn.parentElement);
-        }
-
-        cancelAnimationFrame(spring.rafId);
-
-        if (!spring.initialized || prefersReducedMotion) {
-            spring.x = { value: targetLeft, velocity: 0 };
-            spring.w = { value: targetWidth, velocity: 0 };
-            spring.initialized = true;
-            indicator.style.transform = `translateX(${targetLeft}px) scaleX(${targetWidth / 100})`;
-            spring.rafId = requestAnimationFrame(() => {
-                if (indicatorRef.current) {
-                    indicatorRef.current.style.opacity = '1';
-                }
-                spring.rafId = 0;
-            });
-            return () => {
-                resizeObserver?.disconnect();
-                cancelAnimationFrame(spring.rafId);
-            };
-        }
-
-        if (
-            Math.abs(spring.x.value - targetLeft) < 0.05 &&
-            Math.abs(spring.w.value - targetWidth) < 0.05 &&
-            spring.x.velocity === 0 &&
-            spring.w.velocity === 0
-        ) {
-            return () => {
-                resizeObserver?.disconnect();
-            };
-        }
-
-        const config = { dampingRatio: 1.0, response: 0.25 };
-        let lastTime = performance.now();
-
-        const tick = (now: number) => {
-            const dt = Math.max((now - lastTime) / 1000, 1 / 240);
-            lastTime = now;
-
-            spring.x = stepSpring(spring.x, targetLeft, dt, config);
-            spring.w = stepSpring(spring.w, targetWidth, dt, config);
-
-            if (indicatorRef.current) {
-                indicatorRef.current.style.transform = `translateX(${spring.x.value}px) scaleX(${spring.w.value / 100})`;
-            }
-
-            if (spring.x.velocity !== 0 || spring.w.velocity !== 0) {
-                spring.rafId = requestAnimationFrame(tick);
-            } else {
-                spring.rafId = 0;
-            }
-        };
-
-        spring.rafId = requestAnimationFrame(tick);
-
-        return () => {
-            resizeObserver?.disconnect();
-            cancelAnimationFrame(spring.rafId);
-        };
-    }, [statusFilter, stats.total, stats.available, stats.inUse, stats.maintenance, loading, error]);
-
     if (loading) {
         return <SkeletonUnitList />;
     }
 
-    const filterTabs: { id: StatusFilter; label: string; count: number }[] = [
-        { id: 'all', label: 'Semua', count: stats.total },
-        { id: 'available', label: 'Tersedia', count: stats.available },
-        { id: 'in-use', label: 'Digunakan', count: stats.inUse },
-        { id: 'maintenance', label: 'Maintenance', count: stats.maintenance }
-    ];
+    const filterTabOptions = [
+        { id: 'all' as const, label: 'Semua', count: stats.total },
+        { id: 'available' as const, label: 'Tersedia', count: stats.available },
+        { id: 'in-use' as const, label: 'Digunakan', count: stats.inUse },
+        { id: 'maintenance' as const, label: 'Maintenance', count: stats.maintenance }
+    ].map((tab) => {
+        const isSelected = statusFilter === tab.id;
+        return {
+            value: tab.id,
+            label: (
+                <span className="inline-flex items-center gap-1.5">
+                    <span>{tab.label}</span>
+                    <span
+                        className={`tabular-nums px-1.5 py-0.5 rounded-full text-[10px] leading-none ${
+                            isSelected
+                                ? 'bg-slate-900/[0.06] text-slate-700'
+                                : 'bg-slate-900/[0.06] text-slate-500'
+                        }`}
+                    >
+                        {tab.count}
+                    </span>
+                </span>
+            )
+        };
+    });
 
     const renderEmptyState = (isMobile = false) => (
         <>
@@ -594,9 +509,9 @@ export default function UnitList() {
             {/* Asymmetrical Bento Header */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 animate-vanguard-reveal">
                 {/* Editorial Title & Primary CTA (7 cols) */}
-                <div className="lg:col-span-7 h-full bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 flex flex-col justify-between gap-6">
+                <div className={`lg:col-span-7 h-full ${SURFACE_CARD} p-6 sm:p-8 flex flex-col justify-between gap-6`}>
                     <div className="space-y-3">
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100/90 border border-slate-200 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-600">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100/90 ring-1 ring-slate-900/[0.06] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-600">
                             <span className="h-1.5 w-1.5 rounded-full bg-blue-600" aria-hidden="true" />
                             Armada Operasional
                         </span>
@@ -611,36 +526,35 @@ export default function UnitList() {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-3">
-                        <button
-                            type="button"
+                        <GlassButton
+                            material="tinted"
+                            size="lg"
+                            pull={true}
+                            tempo="quick"
+                            iconPosition="start"
+                            icon={<Plus strokeWidth={1.6} aria-hidden="true" />}
                             onClick={handleAdd}
-                            className={`group w-full sm:w-auto inline-flex items-center justify-between sm:justify-center gap-3.5 bg-slate-950 hover:bg-slate-800 active:scale-[0.98] text-white pl-5 pr-2 py-2 rounded-full font-semibold text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 min-h-[48px] ${PRESS_TRANSITION}`}
+                            className="w-full sm:w-auto bg-slate-950 text-white"
                         >
-                            <span>Tambah Unit</span>
-                            <span
-                                aria-hidden="true"
-                                className={`w-8 h-8 rounded-full bg-white/15 flex items-center justify-center [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-105 [@media(hover:hover)_and_(pointer:fine)]:group-hover:bg-white/25 [@media(hover:hover)_and_(pointer:fine)]:group-hover:rotate-90 ${SPRING_TRANSITION}`}
-                            >
-                                <Plus className="h-4 w-4 text-white" strokeWidth={1.5} />
-                            </span>
-                        </button>
+                            Tambah Unit
+                        </GlassButton>
                     </div>
                 </div>
 
                 {/* Fleet Telemetry Bento (5 cols) */}
                 <div className="lg:col-span-5 grid grid-cols-2 gap-4">
                     {/* Available Units Metric */}
-                    <div className="col-span-2 h-full bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 flex items-center justify-between">
+                    <div className={`col-span-2 h-full ${SURFACE_CARD} p-5 sm:p-6 flex items-center justify-between`}>
                         <div>
                             <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">
                                 Unit Tersedia
                             </p>
                             <div className="mt-1.5 flex items-baseline gap-2">
                                 <span className="text-3xl font-bold tracking-[-0.03em] text-slate-950 tabular-nums">
-                                    {stats.available}
+                                    <NumberFlow value={stats.available} locales="id-ID" />
                                 </span>
-                                <span className="text-xs font-medium text-slate-500">
-                                    dari {stats.total} unit
+                                <span className="text-xs font-medium text-slate-500 tabular-nums">
+                                    dari <NumberFlow value={stats.total} locales="id-ID" /> unit
                                 </span>
                             </div>
                         </div>
@@ -653,7 +567,7 @@ export default function UnitList() {
                     </div>
 
                     {/* In-Use Metric */}
-                    <div className="h-full bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 flex flex-col justify-between gap-3">
+                    <div className={`h-full ${SURFACE_TILE} p-4 sm:p-5 flex flex-col justify-between gap-3`}>
                         <div className="flex items-center justify-between">
                             <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
                                 Digunakan
@@ -661,12 +575,12 @@ export default function UnitList() {
                             <KeyRound className="h-4 w-4 text-blue-600" strokeWidth={1.25} aria-hidden="true" />
                         </div>
                         <p className="text-2xl font-bold tracking-[-0.03em] text-slate-950 tabular-nums">
-                            {stats.inUse}
+                            <NumberFlow value={stats.inUse} locales="id-ID" />
                         </p>
                     </div>
 
                     {/* Maintenance Metric */}
-                    <div className="h-full bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 flex flex-col justify-between gap-3">
+                    <div className={`h-full ${SURFACE_TILE} p-4 sm:p-5 flex flex-col justify-between gap-3`}>
                         <div className="flex items-center justify-between">
                             <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
                                 Maintenance
@@ -674,20 +588,29 @@ export default function UnitList() {
                             <Wrench className="h-4 w-4 text-rose-600" strokeWidth={1.25} aria-hidden="true" />
                         </div>
                         <p className="text-2xl font-bold tracking-[-0.03em] text-slate-950 tabular-nums">
-                            {stats.maintenance}
+                            <NumberFlow value={stats.maintenance} locales="id-ID" />
                         </p>
                     </div>
                 </div>
             </div>
 
             {/* Error Banner with Recovery */}
-            {error && (
+            <Transition
+                show={Boolean(error)}
+                as={Fragment}
+                enter="transition duration-[180ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:duration-[120ms]"
+                enterFrom="opacity-0 translate-y-1.5 scale-[0.98] motion-reduce:translate-y-0 motion-reduce:scale-100"
+                enterTo="opacity-100 translate-y-0 scale-100"
+                leave="transition duration-[140ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:duration-[120ms]"
+                leaveFrom="opacity-100 translate-y-0 scale-100"
+                leaveTo="opacity-0 translate-y-1.5 scale-[0.98] motion-reduce:translate-y-0 motion-reduce:scale-100"
+            >
                 <div
                     role="alert"
-                    className="bg-white rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-rose-200 animate-vanguard-reveal"
+                    className={`${SURFACE_ERROR} px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3`}
                 >
                     <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                        <div className="w-9 h-9 rounded-xl bg-rose-50 ring-1 ring-rose-500/15 text-rose-600 flex items-center justify-center shrink-0">
                             <AlertCircle className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                         </div>
                         <div>
@@ -706,7 +629,7 @@ export default function UnitList() {
                         <span>Coba Lagi</span>
                     </button>
                 </div>
-            )}
+            </Transition>
 
             {/* Search & Filter Toolbar */}
             {!error && (
@@ -761,47 +684,18 @@ export default function UnitList() {
                         </div>
                     </div>
 
-                    <div
-                        role="tablist"
+                    <GlassTabs<StatusFilter>
                         aria-label="Filter status unit"
-                        className="relative inline-flex items-center p-1 rounded-full bg-slate-900/[0.04] border border-slate-200 max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden self-start md:self-auto"
-                    >
-                        <span
-                            ref={indicatorRef}
-                            aria-hidden="true"
-                            className="filter-tab-indicator opacity-0 pointer-events-none absolute top-1 bottom-1 left-0 w-[100px] origin-left rounded-full bg-white border border-slate-200"
-                        />
-                        {filterTabs.map((tab) => {
-                            const isSelected = statusFilter === tab.id;
-                            return (
-                                <button
-                                    key={tab.id}
-                                    ref={(el) => {
-                                        tabRefs.current[tab.id] = el;
-                                    }}
-                                    type="button"
-                                    role="tab"
-                                    aria-selected={isSelected}
-                                    onClick={() => {
-                                        setStatusFilter(tab.id);
-                                        setCurrentPage(1);
-                                    }}
-                                    className={`filter-tab-btn relative z-10 inline-flex items-center gap-1.5 px-3.5 py-1.5 min-h-[36px] rounded-full text-xs font-semibold whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
-                                        isSelected ? 'text-slate-950' : 'filter-tab-inactive text-slate-600'
-                                    }`}
-                                >
-                                    <span>{tab.label}</span>
-                                    <span
-                                        className={`tabular-nums px-1.5 py-0.5 rounded-full text-[10px] ${
-                                            isSelected ? 'bg-slate-100 text-slate-700' : 'bg-slate-900/[0.05] text-slate-500'
-                                        }`}
-                                    >
-                                        {tab.count}
-                                    </span>
-                                </button>
-                            );
-                        })}
-                    </div>
+                        size="md"
+                        value={statusFilter}
+                        onValueChange={(next) => {
+                            setStatusFilter(next);
+                            setCurrentPage(1);
+                        }}
+                        options={filterTabOptions}
+                        className={`${GLASS_TABS_TRACK} max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden self-start md:self-auto`}
+                        highlightClassName={GLASS_TABS_HIGHLIGHT}
+                    />
                 </div>
             )}
 
@@ -1022,27 +916,37 @@ export default function UnitList() {
                                                 >
                                                     Batal
                                                 </button>
-                                                <button
+                                                <GlassButton
                                                     type="submit"
+                                                    material="tinted"
+                                                    size="lg"
+                                                    pull={true}
+                                                    tempo="quick"
+                                                    iconPosition="start"
+                                                    icon={
+                                                        formLoading ? (
+                                                            <Loader2
+                                                                className="animate-spin motion-reduce:animate-none"
+                                                                strokeWidth={1.75}
+                                                                aria-hidden="true"
+                                                            />
+                                                        ) : undefined
+                                                    }
                                                     disabled={
                                                         formLoading ||
                                                         isDuplicatePlate ||
                                                         (formMode === 'edit' && !isEditDirty)
                                                     }
-                                                    className={`flex-1 min-w-[160px] whitespace-nowrap px-4 py-2.5 min-h-[44px] bg-slate-950 hover:bg-slate-800 active:scale-[0.98] text-white font-semibold text-sm rounded-full disabled:opacity-50 disabled:scale-100 flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 ${PRESS_TRANSITION}`}
+                                                    className="flex-1 min-w-[160px] bg-slate-950 text-white"
                                                 >
-                                                    {formLoading ? (
-                                                        <>
-                                                            <div
-                                                                aria-hidden="true"
-                                                                className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin"
-                                                            />
-                                                            {formMode === 'add' ? 'Menambahkan…' : 'Menyimpan…'}
-                                                        </>
-                                                    ) : (
-                                                        formMode === 'add' ? 'Tambah Unit' : 'Simpan Perubahan'
-                                                    )}
-                                                </button>
+                                                    {formLoading
+                                                        ? formMode === 'add'
+                                                            ? 'Menambahkan…'
+                                                            : 'Menyimpan…'
+                                                        : formMode === 'add'
+                                                          ? 'Tambah Unit'
+                                                          : 'Simpan Perubahan'}
+                                                </GlassButton>
                                             </div>
                                         </div>
                                     </form>
@@ -1053,10 +957,10 @@ export default function UnitList() {
                 document.body
             )}
 
-            {/* Desktop Table — Flat Surface */}
+            {/* Desktop Table — Soft Surface */}
             {!error && (
                 <div
-                    className="hidden md:block bg-white rounded-3xl border border-slate-200 overflow-hidden animate-vanguard-reveal"
+                    className={`hidden md:block ${SURFACE_CARD} overflow-hidden animate-vanguard-reveal`}
                     style={{ animationDelay: '120ms' }}
                 >
                     <div className="overflow-x-auto">
@@ -1161,11 +1065,11 @@ export default function UnitList() {
                 </div>
             )}
 
-            {/* Mobile Cards — Flat Stack */}
+            {/* Mobile Cards — Soft Surface Stack */}
             {!error && (
                 <div className="md:hidden space-y-4 animate-vanguard-reveal" style={{ animationDelay: '120ms' }}>
                     {filteredUnits.length === 0 ? (
-                        <div className="bg-white rounded-2xl p-8 text-center border border-slate-200">
+                        <div className={`${SURFACE_TILE} p-8 text-center`}>
                             {renderEmptyState(true)}
                         </div>
                     ) : (
@@ -1174,7 +1078,7 @@ export default function UnitList() {
                             return (
                                 <article
                                     key={unit.id}
-                                    className="bg-white rounded-2xl p-5 border border-slate-200 flex flex-col"
+                                    className={`${SURFACE_TILE} p-5 flex flex-col`}
                                 >
                                     {/* Header Area */}
                                     <div className="flex justify-between items-start gap-3 mb-4">
